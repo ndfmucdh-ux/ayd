@@ -36,7 +36,13 @@ export default function HealthQuiz() {
         await base44.entities.UserProfile.update(profiles[0].id, { ...answers });
       }
 
-      const res = await base44.functions.invoke('personalizeHarmonyStack', { healthProfile: answers });
+      const res = await base44.functions.invoke('getHarmonyStackRecommendations', {
+        goals: answers.goals,
+        sleepHours: answers.sleepHours,
+        energyLevel: answers.energyLevel,
+        lifestyle: answers.lifestyle,
+        age: answers.age
+      });
       setResult(res.data);
       setStep(3);
     } catch (e) {

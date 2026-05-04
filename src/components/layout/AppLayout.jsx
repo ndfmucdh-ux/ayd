@@ -2,6 +2,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Home, ShoppingBag, BookOpen, User, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils';
+import AYDLogo from './AYDLogo';
 
 const navItems = [
   { path: '/', icon: Home, label: 'Home' },
@@ -18,13 +19,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
       {/* Top bar */}
       <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-forest flex items-center justify-center">
-            <span className="text-white text-xs font-bold">A</span>
-          </div>
-          <span className="font-bold text-forest text-lg tracking-tight">AYD</span>
-          <span className="text-muted-foreground text-xs font-medium">Health</span>
-        </div>
+        <AYDLogo size="sm" />
         <Link to="/cart" className="relative p-2 rounded-xl hover:bg-secondary transition-colors">
           <ShoppingCart className="w-5 h-5 text-forest" />
           {itemCount > 0 && (
