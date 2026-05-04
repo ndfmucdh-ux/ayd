@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, Camera, X, CheckCircle2, XCircle, Loader2, ScanLine, Sparkles } from 'lucide-react';
+import { ArrowLeft, Camera, X, CheckCircle2, XCircle, Loader2, ScanLine, Sparkles, Clock, ShoppingCart } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useCart } from '@/hooks/useCart';
 
 export default function BarcodeScanner() {
   const navigate = useNavigate();
@@ -16,6 +17,10 @@ export default function BarcodeScanner() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState(null);
+  const [scanLog, setScanLog] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ayd_scan_log') || '[]'); } catch { return []; }
+  });
+  const { addItem } = useCart();
 
   useEffect(() => {
     base44.auth.me().then(user => {
@@ -84,12 +89,30 @@ export default function BarcodeScanner() {
     const isInStack = stackProductNames.some(n => matched.name.toLowerCase().includes(n?.split(' ')[0]));
     const stackItem = (profile?.harmonyStack || []).find(s => matched.name.toLowerCase().includes(s.productName?.toLowerCase().split(' ')[0]));
 
-    setResult({
+    const newResult = {
       found: true,
       product: matched,
       isInStack,
       stackReason: stackItem?.reason || null,
       barcode
+    };
+    setResult(newResult);
+
+    // Log the scan
+    const logEntry = {
+      id: Date.now(),
+      scannedAt: new Date().toISOString(),
+      barcode,
+      productId: matched.id,
+      productName: matched.name,
+      productImage: matched.imageURL,
+      price: matched.salePrice || matched.price,
+      isInStack,
+    };
+    setScanLog(prev => {
+      const updated = [logEntry, ...prev].slice(0, 20);
+      localStorage.setItem('ayd_scan_log', JSON.stringify(updated));
+      return updated;
     });
     setLoading(false);
   };
@@ -241,6 +264,48 @@ export default function BarcodeScanner() {
           )}
         </AnimatePresence>
       </div>
+      {/* Scan History Log */}
+      {scanLog.length > 0 && (
+        <div className="px-4 mt-6">
+          <div className="flex items-center gap-2 mb-3">
+            <Clock className="w-4 h-4 text-muted-foreground" />
+            <h2 className="font-bold text-sm text-foreground">Recent Scans</h2>
+          </div>
+          <div className="space-y-2">
+            {scanLog.map(entry => (
+              <div key={entry.id} className="bg-card rounded-2xl border border-border p-3 flex items-center gap-3 shadow-card">
+                <div className="w-10 h-10 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
+                  {entry.productImage
+                    ? <img src={entry.productImage} alt={entry.productName} className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-lg">🌿</div>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-foreground line-clamp-1">{entry.productName}</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <p className="text-[10px] text-muted-foreground">{new Date(entry.scannedAt).toLocaleDateString()}</p>
+                    {entry.isInStack && (
+                      <span className="text-[9px] font-bold text-forest bg-forest/10 px-1.5 py-0.5 rounded-full">✓ In Stack</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <span className="text-xs font-bold text-forest">${entry.price?.toFixed(2)}</span>
+                  <button
+                    onClick={async () => {
+                      const products = await base44.entities.Product.filter({ id: entry.productId });
+                      if (products[0]) { await addItem(products[0], 1); }
+                    }}
+                    className="p-1.5 rounded-lg bg-forest text-white hover:bg-forest-light transition-colors"
+                    title="Add to cart"
+                  >
+                    <ShoppingCart className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

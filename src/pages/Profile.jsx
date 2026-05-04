@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine } from 'lucide-react';
+import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine, TrendingUp } from 'lucide-react';
 import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
 import WellnessChart from '@/components/profile/WellnessChart';
 
@@ -95,6 +95,7 @@ export default function Profile() {
         <Section title="Wellness">
           <MenuItem icon={Sparkles} label="My Harmony Stack" sub="AI-personalized recommendations" to="/profile/quiz" />
           <MenuItem icon={ScanLine} label="Barcode Scanner" sub="Check if a supplement fits your stack" to="/scanner" />
+          <MenuItem icon={TrendingUp} label="Health Tracker" sub="Energy & sleep vs supplement intake" to="/health-tracker" />
           <MenuItem icon={Heart} label="Wishlist" sub={`${profile?.wishlist?.length || 0} saved items`} to="/profile/wishlist" />
         </Section>
 

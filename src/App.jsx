@@ -22,6 +22,7 @@ import LoyaltyDashboard from '@/pages/LoyaltyDashboard';
 import Orders from '@/pages/Orders';
 import Subscriptions from '@/pages/Subscriptions';
 import BarcodeScanner from '@/pages/BarcodeScanner';
+import HealthTracker from '@/pages/HealthTracker';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -57,6 +58,7 @@ const AuthenticatedApp = () => {
         <Route path="/profile/subscriptions" element={<Subscriptions />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/scanner" element={<BarcodeScanner />} />
+        <Route path="/health-tracker" element={<HealthTracker />} />
       </Route>
       {/* Full-screen pages (no nav) */}
       <Route path="/cart" element={<Cart />} />

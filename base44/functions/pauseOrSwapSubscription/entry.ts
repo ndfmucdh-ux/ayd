@@ -19,8 +19,8 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Subscription not found' }, { status: 404 });
     }
 
-    if (action === 'pause') {
-      const days = pauseDays || 30;
+    if (action === 'pause' || action === 'pauseMonth') {
+      const days = action === 'pauseMonth' ? 30 : (pauseDays || 30);
       const pauseUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
       await base44.asServiceRole.entities.Subscription.update(subscriptionId, {
         status: 'paused',

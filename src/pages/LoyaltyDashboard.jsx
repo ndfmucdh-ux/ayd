@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, Star, Flame, Gift, Users, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Star, Flame, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import TierBadges from '@/components/loyalty/TierBadges';
 
 const TIERS = [
   { name: 'Bronze', min: 0, max: 499, color: 'from-amber-600 to-amber-400', bg: 'bg-amber-50', text: 'text-amber-700' },
@@ -70,16 +71,8 @@ export default function LoyaltyDashboard() {
             <StatCard icon={TrendingUp} label="Earned" value={`${(status?.points || 0).toLocaleString()}`} color="text-forest bg-sage-light" />
           </div>
 
-          {/* Tier Perks */}
-          <div className="bg-card rounded-2xl border border-border p-4 shadow-card">
-            <h3 className="font-bold text-sm text-foreground mb-2">Your {currentTier.name} Perks</h3>
-            {status?.tierPerks?.map((perk, i) => (
-              <div key={i} className="flex items-center gap-2 py-1.5">
-                <Star className="w-3.5 h-3.5 text-gold flex-shrink-0" />
-                <span className="text-sm text-foreground">{perk}</span>
-              </div>
-            ))}
-          </div>
+          {/* Tier Badges */}
+          <TierBadges currentTier={currentTier.name} points={status?.points || 0} />
 
           {/* How to Earn */}
           <div className="bg-card rounded-2xl border border-border p-4 shadow-card">

@@ -86,14 +86,26 @@ export default function Subscriptions() {
               {sub.status !== 'cancelled' && (
                 <div className="flex gap-2">
                   {sub.status === 'active' ? (
-                    <button
-                      onClick={() => doAction(sub.id, 'pause')}
-                      disabled={!!actionLoading}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-secondary"
-                    >
-                      {actionLoading === sub.id + 'pause' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pause className="w-3 h-3" />}
-                      Pause
-                    </button>
+                    <div className="flex flex-col gap-1.5 flex-1">
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => doAction(sub.id, 'pause')}
+                          disabled={!!actionLoading}
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-secondary"
+                        >
+                          {actionLoading === sub.id + 'pause' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pause className="w-3 h-3" />}
+                          Pause
+                        </button>
+                      </div>
+                      <button
+                        onClick={() => doAction(sub.id, 'pauseMonth')}
+                        disabled={!!actionLoading}
+                        className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-orange-50 border border-orange-200 text-xs font-semibold text-orange-600 hover:bg-orange-100"
+                      >
+                        {actionLoading === sub.id + 'pauseMonth' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pause className="w-3 h-3" />}
+                        ⏸ Pause for a Month
+                      </button>
+                    </div>
                   ) : sub.status === 'paused' ? (
                     <button
                       onClick={() => doAction(sub.id, 'resume')}
