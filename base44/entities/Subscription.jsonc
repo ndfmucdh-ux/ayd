@@ -1,0 +1,55 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string"
+    },
+    "productId": {
+      "type": "string"
+    },
+    "productName": {
+      "type": "string"
+    },
+    "productImage": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "interval": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "bimonthly",
+        "quarterly"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "cancelled"
+      ],
+      "default": "active"
+    },
+    "nextBillingDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "pauseUntil": {
+      "type": "string",
+      "format": "date"
+    },
+    "discountPercent": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "userId",
+    "productId",
+    "price",
+    "interval"
+  ]
+}

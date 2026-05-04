@@ -1,0 +1,98 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string"
+    },
+    "age": {
+      "type": "number"
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Energy",
+          "Stress Relief",
+          "Better Sleep",
+          "Immunity Boost",
+          "Heart Health",
+          "Weight Management",
+          "Mental Clarity",
+          "Muscle Recovery",
+          "Prostate Health",
+          "Anti-Aging"
+        ]
+      }
+    },
+    "sleepHours": {
+      "type": "number"
+    },
+    "energyLevel": {
+      "type": "string",
+      "enum": [
+        "low",
+        "moderate",
+        "high"
+      ]
+    },
+    "lifestyle": {
+      "type": "string",
+      "enum": [
+        "sedentary",
+        "lightly_active",
+        "active",
+        "very_active"
+      ]
+    },
+    "dietaryRestrictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "loyaltyPoints": {
+      "type": "number",
+      "default": 0
+    },
+    "loyaltyTier": {
+      "type": "string",
+      "enum": [
+        "Bronze",
+        "Silver",
+        "Gold",
+        "Platinum"
+      ],
+      "default": "Bronze"
+    },
+    "streak": {
+      "type": "number",
+      "default": 0
+    },
+    "lastCheckIn": {
+      "type": "string",
+      "format": "date"
+    },
+    "referralCode": {
+      "type": "string"
+    },
+    "wishlist": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "harmonyStack": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "quizCompleted": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": []
+}

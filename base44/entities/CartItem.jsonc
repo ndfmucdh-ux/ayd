@@ -1,0 +1,43 @@
+{
+  "name": "CartItem",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string"
+    },
+    "productId": {
+      "type": "string"
+    },
+    "productName": {
+      "type": "string"
+    },
+    "productImage": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "number",
+      "default": 1
+    },
+    "isSubscription": {
+      "type": "boolean",
+      "default": false
+    },
+    "subscriptionInterval": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "bimonthly",
+        "quarterly"
+      ]
+    }
+  },
+  "required": [
+    "userId",
+    "productId",
+    "price",
+    "quantity"
+  ]
+}

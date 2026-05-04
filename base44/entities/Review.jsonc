@@ -1,0 +1,34 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "productId": {
+      "type": "string"
+    },
+    "userId": {
+      "type": "string"
+    },
+    "userName": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "helpfulCount": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "productId",
+    "rating"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "LoyaltyTransaction",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "type": "string"
+    },
+    "points": {
+      "type": "number"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "earned",
+        "redeemed",
+        "bonus",
+        "referral",
+        "checkin"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "orderId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "userId",
+    "points",
+    "type"
+  ]
+}

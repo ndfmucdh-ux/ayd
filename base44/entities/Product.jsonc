@@ -1,0 +1,106 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "salePrice": {
+      "type": "number"
+    },
+    "rating": {
+      "type": "number"
+    },
+    "reviewCount": {
+      "type": "number"
+    },
+    "imageURL": {
+      "type": "string"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Energy",
+        "Stress Relief",
+        "Sleep",
+        "Immunity",
+        "Heart Health",
+        "Prostate",
+        "Antioxidant",
+        "Bone & Joint",
+        "Digestive",
+        "General Wellness"
+      ]
+    },
+    "benefits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "servingSize": {
+      "type": "string"
+    },
+    "servingsPerContainer": {
+      "type": "number"
+    },
+    "suggestedUse": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "string"
+    },
+    "fdaDisclaimer": {
+      "type": "string"
+    },
+    "labTested": {
+      "type": "boolean"
+    },
+    "isSubscriptionEligible": {
+      "type": "boolean"
+    },
+    "subscriptionDiscount": {
+      "type": "number"
+    },
+    "isBestSeller": {
+      "type": "boolean"
+    },
+    "isNew": {
+      "type": "boolean"
+    },
+    "isFeatured": {
+      "type": "boolean"
+    },
+    "stock": {
+      "type": "number"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "shortDescription": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "price"
+  ]
+}
