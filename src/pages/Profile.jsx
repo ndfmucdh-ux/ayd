@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine, TrendingUp } from 'lucide-react';
 import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
 import WellnessChart from '@/components/profile/WellnessChart';
+import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -89,8 +90,13 @@ export default function Profile() {
         ))}
       </div>
 
+      {/* Wellness Summary */}
+      <div className="px-4 mt-4">
+        <WellnessDashboardWidget profile={profile} subscriptions={subscriptions} />
+      </div>
+
       {/* Menu Sections */}
-      <div className="px-4 mt-5 space-y-4">
+      <div className="px-4 mt-4 space-y-4">
         {/* Wellness */}
         <Section title="Wellness">
           <MenuItem icon={Sparkles} label="My Harmony Stack" sub="AI-personalized recommendations" to="/profile/quiz" />

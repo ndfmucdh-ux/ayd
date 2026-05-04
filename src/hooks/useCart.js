@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 
 const CART_KEY = 'ayd_cart_guest';
@@ -10,44 +10,36 @@ function saveGuestCart(items) {
   localStorage.setItem(CART_KEY, JSON.stringify(items));
 }
 
+// Shared user promise so all hook instances resolve the same user
+let _userPromise = null;
+function getCachedUser() {
+  if (!_userPromise) {
+    _userPromise = base44.auth.me().catch(() => null);
+  }
+  return _userPromise;
+}
+
 export function useCart() {
   const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const userRef = useRef(null);
-
-  // Resolve user once and cache in ref
-  const getUser = useCallback(async () => {
-    if (userRef.current !== undefined) return userRef.current;
-    try {
-      const u = await base44.auth.me();
-      userRef.current = u;
-      return u;
-    } catch {
-      userRef.current = null;
-      return null;
-    }
-  }, []);
 
   const loadCart = useCallback(async () => {
-    const user = await getUser();
-    try {
-      if (user) {
-        const cartItems = await base44.entities.CartItem.filter({ userId: user.id });
-        setItems(cartItems);
-      } else {
-        setItems(getGuestCart());
-      }
-    } catch {
+    const user = await getCachedUser();
+    if (user) {
+      const cartItems = await base44.entities.CartItem.filter({ userId: user.id });
+      setItems(cartItems);
+    } else {
       setItems(getGuestCart());
     }
-  }, [getUser]);
+  }, []);
 
   useEffect(() => { loadCart(); }, [loadCart]);
 
   const addItem = useCallback(async (product, quantity = 1, isSubscription = false) => {
-    const user = await getUser();
+    const user = await getCachedUser();
     if (user) {
-      const existing = items.find(i => i.productId === product.id && i.isSubscription === isSubscription);
+      // Fetch fresh items to avoid stale closure
+      const currentItems = await base44.entities.CartItem.filter({ userId: user.id });
+      const existing = currentItems.find(i => i.productId === product.id && i.isSubscription === isSubscription);
       if (existing) {
         await base44.entities.CartItem.update(existing.id, { quantity: existing.quantity + quantity });
       } else {
@@ -58,10 +50,11 @@ export function useCart() {
           productImage: product.imageURL,
           price: isSubscription ? product.price * 0.85 : (product.salePrice || product.price),
           quantity,
-          isSubscription
+          isSubscription,
         });
       }
-      await loadCart();
+      const updated = await base44.entities.CartItem.filter({ userId: user.id });
+      setItems(updated);
     } else {
       const guest = getGuestCart();
       const existing = guest.find(i => i.productId === product.id && i.isSubscription === isSubscription);
@@ -75,51 +68,54 @@ export function useCart() {
           productImage: product.imageURL,
           price: isSubscription ? product.price * 0.85 : (product.salePrice || product.price),
           quantity,
-          isSubscription
+          isSubscription,
         });
       }
       saveGuestCart(guest);
       setItems([...guest]);
     }
-  }, [items, loadCart, getUser]);
+  }, []);
 
   const removeItem = useCallback(async (itemId) => {
-    const user = await getUser();
+    const user = await getCachedUser();
     if (user) {
       await base44.entities.CartItem.delete(itemId);
-      await loadCart();
+      const updated = await base44.entities.CartItem.filter({ userId: user.id });
+      setItems(updated);
     } else {
       const guest = getGuestCart().filter(i => i.id !== itemId);
       saveGuestCart(guest);
       setItems(guest);
     }
-  }, [loadCart, getUser]);
+  }, []);
 
-  const updateQuantity = useCallback(async (itemId, quantity) => {
-    if (quantity <= 0) { removeItem(itemId); return; }
-    const user = await getUser();
+  const updateQuantity = useCallback(async (itemId, qty) => {
+    if (qty <= 0) { removeItem(itemId); return; }
+    const user = await getCachedUser();
     if (user) {
-      await base44.entities.CartItem.update(itemId, { quantity });
-      await loadCart();
+      await base44.entities.CartItem.update(itemId, { quantity: qty });
+      const updated = await base44.entities.CartItem.filter({ userId: user.id });
+      setItems(updated);
     } else {
-      const guest = getGuestCart().map(i => i.id === itemId ? { ...i, quantity } : i);
+      const guest = getGuestCart().map(i => i.id === itemId ? { ...i, quantity: qty } : i);
       saveGuestCart(guest);
       setItems(guest);
     }
-  }, [removeItem, loadCart, getUser]);
+  }, [removeItem]);
 
   const clearCart = useCallback(async () => {
-    const user = await getUser();
+    const user = await getCachedUser();
     if (user) {
-      await Promise.all(items.map(item => base44.entities.CartItem.delete(item.id)));
+      const current = await base44.entities.CartItem.filter({ userId: user.id });
+      await Promise.all(current.map(item => base44.entities.CartItem.delete(item.id)));
     } else {
       saveGuestCart([]);
     }
     setItems([]);
-  }, [items, getUser]);
+  }, []);
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
-  return { items, loading, itemCount, subtotal, addItem, removeItem, updateQuantity, clearCart, reload: loadCart };
+  return { items, itemCount, subtotal, addItem, removeItem, updateQuantity, clearCart, reload: loadCart };
 }

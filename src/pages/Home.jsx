@@ -7,7 +7,7 @@ import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import HarmonyStackSection from '@/components/home/HarmonyStackSection';
 import LoyaltyStreakWidget from '@/components/home/LoyaltyStreakWidget';
-import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
+
 
 const BANNERS = [
   {
@@ -185,9 +185,6 @@ export default function Home() {
 
       {/* Loyalty Streak */}
       {user && <LoyaltyStreakWidget profile={profile} />}
-
-      {/* Wellness Dashboard Widget */}
-      {user && <WellnessDashboardWidget profile={profile} subscriptions={subscriptions} />}
 
       {/* Harmony Stack (AI) */}
       {user && profile?.quizCompleted && <HarmonyStackSection profile={profile} />}

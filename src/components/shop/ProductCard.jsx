@@ -14,11 +14,15 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
   const handleAddToCart = async (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (adding || added) return;
     setAdding(true);
-    await addItem(product, 1);
-    setAdding(false);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
+    try {
+      await addItem(product, 1);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } finally {
+      setAdding(false);
+    }
   };
 
   const discountedPrice = product.salePrice || product.price;
