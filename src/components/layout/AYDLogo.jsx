@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 
-export default function AYDLogo({ size = 'md', showText = true }) {
+export default function AYDLogo({ size = 'md', showText = true, whiteText = false }) {
   const sizes = {
     sm: { img: 'w-8 h-8', text: 'text-base', sub: 'text-[8px]', gap: 'gap-2' },
     md: { img: 'w-10 h-10', text: 'text-lg', sub: 'text-[9px]', gap: 'gap-2.5' },
@@ -36,8 +36,8 @@ export default function AYDLogo({ size = 'md', showText = true }) {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.15, duration: 0.35 }}
         >
-          <span className={`font-extrabold text-forest tracking-tight ${s.text}`}>AYD</span>
-          <span className={`text-muted-foreground font-semibold uppercase tracking-[0.18em] ${s.sub}`}>
+          <span className={`font-extrabold tracking-tight ${s.text} ${whiteText ? 'text-white' : 'text-forest'}`}>AYD</span>
+          <span className={`font-semibold uppercase tracking-[0.18em] ${s.sub} ${whiteText ? 'text-white/60' : 'text-muted-foreground'}`}>
             Health
           </span>
         </motion.div>

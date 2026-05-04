@@ -18,11 +18,11 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
-      {/* Minimal elegant header */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-border/40 px-5 py-3 flex items-center justify-between">
-        <AYDLogo size="sm" />
-        <Link to="/cart" className="relative p-2 rounded-full hover:bg-sage-light transition-colors duration-200" aria-label="View cart">
-          <ShoppingCart className="w-[18px] h-[18px] text-forest" strokeWidth={1.8} />
+      {/* Green brand header */}
+      <header className="sticky top-0 z-50 bg-gradient-to-r from-forest to-forest-light px-5 pt-5 pb-4 flex items-center justify-between shadow-forest">
+        <AYDLogo size="md" showText={true} whiteText />
+        <Link to="/cart" className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200" aria-label="View cart">
+          <ShoppingCart className="w-5 h-5 text-white" strokeWidth={1.8} />
           <AnimatePresence>
             {itemCount > 0 && (
               <motion.span
