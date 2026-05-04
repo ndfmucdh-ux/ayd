@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, TrendingUp, Zap, Moon, Activity } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, ReferenceLine
@@ -9,14 +10,16 @@ import {
 
 const ENERGY_MAP = { low: 3, moderate: 6, high: 9 };
 
-// Generate simulated weekly tracking data from profile + subscriptions
-function buildTrackingData(profile, subscriptions) {
+// Generate simulated weekly tracking data from profile + subscriptions + today's check-ins
+function buildTrackingData(profile, subscriptions, todayCheckedCount = 0) {
   const weeks = 10;
   const now = new Date();
   const activeSubs = subscriptions.filter(s => s.status === 'active');
   const subCount = activeSubs.length;
   const baseEnergy = ENERGY_MAP[profile?.energyLevel] ?? 5;
   const baseSleep = profile?.sleepHours ?? 6.5;
+  // Boost today's data point if user has checked in supplements
+  const todayBoost = subCount > 0 ? (todayCheckedCount / subCount) * 1.5 : 0;
 
   return Array.from({ length: weeks }, (_, i) => {
     const date = new Date(now);
@@ -26,11 +29,14 @@ function buildTrackingData(profile, subscriptions) {
     const subsBoost = subCount * 0.4 * weekProgress;
     const noise = () => (Math.random() - 0.5) * 1.2;
     const supplementIntake = Math.min(10, Math.max(1, parseFloat((subCount * 2 + weekProgress * 2 + noise()).toFixed(1))));
+    const isToday = i === weeks - 1;
     return {
       week: label,
-      energy: Math.min(10, Math.max(1, parseFloat((baseEnergy + subsBoost + noise()).toFixed(1)))),
+      energy: Math.min(10, Math.max(1, parseFloat((baseEnergy + subsBoost + noise() + (isToday ? todayBoost : 0)).toFixed(1)))),
       sleep: Math.min(9, Math.max(4, parseFloat((baseSleep + subsBoost * 0.4 + noise() * 0.5).toFixed(1)))),
-      supplementIntake,
+      supplementIntake: isToday
+        ? Math.min(10, parseFloat((supplementIntake + todayBoost).toFixed(1)))
+        : supplementIntake,
     };
   });
 }
@@ -50,11 +56,14 @@ const CustomTooltip = ({ active, payload, label }) => {
   );
 };
 
+const TODAY = new Date().toISOString().split('T')[0];
+
 export default function HealthTracker() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [todayCheckedCount, setTodayCheckedCount] = useState(0);
 
   useEffect(() => {
     const load = async () => {
@@ -66,13 +75,20 @@ export default function HealthTracker() {
         ]);
         setProfile(profiles[0] || null);
         setSubscriptions(subs);
+        // Count today's check-ins from lastCheckinDate
+        const checked = subs.filter(s => s.status === 'active' && s.lastCheckinDate === TODAY).length;
+        setTodayCheckedCount(checked);
       } catch (e) { console.error(e); }
       setLoading(false);
     };
     load();
   }, []);
 
-  const data = buildTrackingData(profile, subscriptions);
+  const handleCheckInChange = useCallback((subId, isChecked) => {
+    setTodayCheckedCount(prev => isChecked ? prev + 1 : Math.max(0, prev - 1));
+  }, []);
+
+  const data = buildTrackingData(profile, subscriptions, todayCheckedCount);
   const activeSubs = subscriptions.filter(s => s.status === 'active');
   const latest = data[data.length - 1];
   const earliest = data[0];
@@ -120,6 +136,12 @@ export default function HealthTracker() {
               <p className="text-[10px] font-bold mt-0.5 text-forest">{latest?.supplementIntake ?? '–'}/10 dose</p>
             </div>
           </div>
+
+          {/* Daily Checklist */}
+          <DailySupplementChecklist
+            subscriptions={subscriptions}
+            onCheckInChange={handleCheckInChange}
+          />
 
           {/* Energy vs Supplement Chart */}
           <div className="bg-card rounded-2xl border border-border p-4 shadow-card">

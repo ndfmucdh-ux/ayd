@@ -22,7 +22,7 @@ const BANNERS = [
     title: 'Stress-Free\nSummer',
     subtitle: 'Ashwagandha 2100mg — clinically studied',
     color: 'from-[#2D5A4A] to-forest',
-    emoji: '🧘',
+    emoji: '🌊',
     cta: 'Shop Stress Relief',
     filter: 'Stress Relief'
   },
