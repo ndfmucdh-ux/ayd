@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Edit2, Sparkles, Settings } from 'lucide-react';
+import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine } from 'lucide-react';
+import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
+import WellnessChart from '@/components/profile/WellnessChart';
 
 export default function Profile() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,12 +18,14 @@ export default function Profile() {
       try {
         const u = await base44.auth.me();
         setUser(u);
-        const [profiles, ords] = await Promise.all([
+        const [profiles, ords, subs] = await Promise.all([
           base44.entities.UserProfile.filter({ userId: u.id }),
-          base44.entities.Order.filter({ userId: u.id }, '-created_date', 3)
+          base44.entities.Order.filter({ userId: u.id }, '-created_date', 3),
+          base44.entities.Subscription.filter({ userId: u.id })
         ]);
         setProfile(profiles[0] || null);
         setOrders(ords);
+        setSubscriptions(subs);
       } catch (e) {
         navigate('/');
       }
@@ -65,8 +70,13 @@ export default function Profile() {
         </div>
       </div>
 
+      {/* Loyalty Progress Bar */}
+      <div className="mx-4 -mt-4 mb-0">
+        <LoyaltyProgressBar points={profile?.loyaltyPoints || 0} tier={profile?.loyaltyTier || 'Bronze'} />
+      </div>
+
       {/* Quick Stats */}
-      <div className="mx-4 -mt-4 grid grid-cols-3 gap-2">
+      <div className="mx-4 mt-0 grid grid-cols-3 gap-2">
         {[
           { label: 'Orders', value: orders.length },
           { label: 'Points', value: (profile?.loyaltyPoints || 0).toLocaleString() },
@@ -84,6 +94,7 @@ export default function Profile() {
         {/* Wellness */}
         <Section title="Wellness">
           <MenuItem icon={Sparkles} label="My Harmony Stack" sub="AI-personalized recommendations" to="/profile/quiz" />
+          <MenuItem icon={ScanLine} label="Barcode Scanner" sub="Check if a supplement fits your stack" to="/scanner" />
           <MenuItem icon={Heart} label="Wishlist" sub={`${profile?.wishlist?.length || 0} saved items`} to="/profile/wishlist" />
         </Section>
 
@@ -98,9 +109,12 @@ export default function Profile() {
           <MenuItem icon={Star} label="Loyalty Dashboard" sub={`${tier} — ${profile?.loyaltyPoints || 0} points`} to="/profile/loyalty" />
         </Section>
 
+        {/* Wellness Chart */}
+        <WellnessChart profile={profile} subscriptions={subscriptions} />
+
         {/* Recent Orders */}
         {orders.length > 0 && (
-          <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-card">
+          <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-card mx-0">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">
               <h3 className="font-bold text-sm text-foreground">Recent Orders</h3>
               <Link to="/orders" className="text-xs text-forest font-semibold">View all</Link>

@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, RefreshCw, Pause, Play, X, ArrowRightLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import FrequencySelector from '@/components/subscriptions/FrequencySelector';
 
 export default function Subscriptions() {
   const navigate = useNavigate();
   const [subs, setSubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
+  const [frequencySub, setFrequencySub] = useState(null);
 
   const load = async () => {
     try {
@@ -18,7 +20,15 @@ export default function Subscriptions() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    // Realtime listener
+    const unsubscribe = base44.entities.Subscription.subscribe((event) => {
+      if (event.type === 'update') setSubs(prev => prev.map(s => s.id === event.id ? event.data : s));
+      if (event.type === 'delete') setSubs(prev => prev.filter(s => s.id !== event.id));
+    });
+    return () => unsubscribe();
+  }, []);
 
   const doAction = async (subId, action) => {
     setActionLoading(subId + action);
@@ -33,6 +43,13 @@ export default function Subscriptions() {
 
   return (
     <div className="min-h-screen bg-background pb-8">
+      {frequencySub && (
+        <FrequencySelector
+          sub={frequencySub}
+          onUpdated={load}
+          onClose={() => setFrequencySub(null)}
+        />
+      )}
       <div className="px-4 pt-4 pb-2 flex items-center gap-2">
         <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-secondary">
           <ArrowLeft className="w-4 h-4" />
@@ -75,7 +92,7 @@ export default function Subscriptions() {
                       className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-secondary"
                     >
                       {actionLoading === sub.id + 'pause' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Pause className="w-3 h-3" />}
-                      Pause 30 days
+                      Pause
                     </button>
                   ) : sub.status === 'paused' ? (
                     <button
@@ -87,6 +104,13 @@ export default function Subscriptions() {
                       Resume
                     </button>
                   ) : null}
+                  <button
+                    onClick={() => setFrequencySub(sub)}
+                    disabled={!!actionLoading}
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-border text-xs font-semibold text-foreground hover:bg-secondary"
+                  >
+                    <Clock className="w-3 h-3" /> Frequency
+                  </button>
                   <button
                     onClick={() => doAction(sub.id, 'cancel')}
                     disabled={!!actionLoading}

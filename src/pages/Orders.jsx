@@ -19,15 +19,25 @@ export default function Orders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let userId = null;
     const load = async () => {
       try {
         const user = await base44.auth.me();
+        userId = user.id;
         const ords = await base44.entities.Order.filter({ userId: user.id }, '-created_date', 50);
         setOrders(ords);
       } catch (e) { console.error(e); }
       setLoading(false);
     };
     load();
+
+    // Realtime listener
+    const unsubscribe = base44.entities.Order.subscribe((event) => {
+      if (event.type === 'create') setOrders(prev => [event.data, ...prev]);
+      if (event.type === 'update') setOrders(prev => prev.map(o => o.id === event.id ? event.data : o));
+      if (event.type === 'delete') setOrders(prev => prev.filter(o => o.id !== event.id));
+    });
+    return () => unsubscribe();
   }, []);
 
   return (
