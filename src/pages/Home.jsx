@@ -7,6 +7,7 @@ import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import HarmonyStackSection from '@/components/home/HarmonyStackSection';
 import LoyaltyStreakWidget from '@/components/home/LoyaltyStreakWidget';
+import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
 
 const BANNERS = [
   {
@@ -41,6 +42,7 @@ export default function Home() {
   const [bannerIdx, setBannerIdx] = useState(0);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [subscriptions, setSubscriptions] = useState([]);
 
   useEffect(() => {
     const load = async () => {
@@ -53,8 +55,12 @@ export default function Home() {
         setProducts(prods);
         setUser(usr);
         if (usr) {
-          const profiles = await base44.entities.UserProfile.filter({ userId: usr.id });
+          const [profiles, subs] = await Promise.all([
+            base44.entities.UserProfile.filter({ userId: usr.id }),
+            base44.entities.Subscription.filter({ userId: usr.id }),
+          ]);
           if (profiles.length > 0) setProfile(profiles[0]);
+          setSubscriptions(subs);
         }
       } catch (e) {
         console.error(e);
@@ -121,6 +127,9 @@ export default function Home() {
 
       {/* Loyalty Streak */}
       {user && <LoyaltyStreakWidget profile={profile} />}
+
+      {/* Wellness Dashboard Widget */}
+      {user && <WellnessDashboardWidget profile={profile} subscriptions={subscriptions} />}
 
       {/* Harmony Stack (AI) */}
       {user && profile?.quizCompleted && <HarmonyStackSection profile={profile} />}
