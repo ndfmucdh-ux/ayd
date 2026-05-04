@@ -44,6 +44,24 @@
     },
     "discountPercent": {
       "type": "number"
+    },
+    "totalPills": {
+      "type": "number"
+    },
+    "pillsRemaining": {
+      "type": "number"
+    },
+    "dailyDoses": {
+      "type": "number",
+      "default": 1
+    },
+    "lastCheckinDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "lowSupplyAlertSent": {
+      "type": "boolean",
+      "default": false
     }
   },
   "required": [

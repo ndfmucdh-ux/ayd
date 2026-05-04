@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FrequencySelector from '@/components/subscriptions/FrequencySelector';
+import DailyCheckIn from '@/components/subscriptions/DailyCheckIn';
 
 export default function Subscriptions() {
   const navigate = useNavigate();
@@ -82,6 +83,10 @@ export default function Subscriptions() {
                   {sub.nextBillingDate && <p className="text-[10px] text-muted-foreground">Next: {new Date(sub.nextBillingDate).toLocaleDateString()}</p>}
                 </div>
               </div>
+
+              {sub.status === 'active' && (
+                <DailyCheckIn sub={sub} onUpdated={load} />
+              )}
 
               {sub.status !== 'cancelled' && (
                 <div className="flex gap-2">
