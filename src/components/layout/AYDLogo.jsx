@@ -1,24 +1,47 @@
+import { motion } from 'framer-motion';
+
 export default function AYDLogo({ size = 'md', showText = true }) {
   const sizes = {
-    sm: { img: 'w-6 h-6', text: 'text-base', sub: 'text-[8px]' },
-    md: { img: 'w-8 h-8', text: 'text-lg', sub: 'text-[9px]' },
-    lg: { img: 'w-12 h-12', text: 'text-2xl', sub: 'text-xs' },
+    sm: { img: 'w-8 h-8', text: 'text-base', sub: 'text-[8px]', gap: 'gap-2' },
+    md: { img: 'w-10 h-10', text: 'text-lg', sub: 'text-[9px]', gap: 'gap-2.5' },
+    lg: { img: 'w-14 h-14', text: 'text-2xl', sub: 'text-xs', gap: 'gap-3' },
   };
   const s = sizes[size] || sizes.md;
 
   return (
-    <div className="flex items-center gap-2">
-      <img
-        src="https://media.base44.com/images/public/69f847987f81cbbdb38ba23b/12c72bc6c_IMG_1879.jpeg"
-        alt="AYD Supplements"
-        className={`${s.img} rounded-lg object-cover flex-shrink-0`}
-      />
+    <motion.div
+      className={`flex items-center ${s.gap}`}
+      initial={{ opacity: 0, x: -8 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+    >
+      {/* Logo mark with glow ring */}
+      <motion.div
+        className="relative flex-shrink-0"
+        whileHover={{ scale: 1.06 }}
+        transition={{ duration: 0.2 }}
+      >
+        <div className="absolute inset-0 rounded-xl bg-forest/20 blur-sm scale-110" />
+        <img
+          src="https://media.base44.com/images/public/69f847987f81cbbdb38ba23b/12c72bc6c_IMG_1879.jpeg"
+          alt="AYD Supplements"
+          className={`${s.img} rounded-xl object-cover relative z-10 ring-1 ring-forest/20`}
+        />
+      </motion.div>
+
       {showText && (
-        <div className="flex flex-col leading-none">
-          <span className={`font-bold text-foreground tracking-tight ${s.text}`}>AYD</span>
-          <span className={`text-muted-foreground font-medium uppercase tracking-widest ${s.sub}`}>Supplements</span>
-        </div>
+        <motion.div
+          className="flex flex-col leading-none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.15, duration: 0.35 }}
+        >
+          <span className={`font-extrabold text-forest tracking-tight ${s.text}`}>AYD</span>
+          <span className={`text-muted-foreground font-semibold uppercase tracking-[0.18em] ${s.sub}`}>
+            Health
+          </span>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }

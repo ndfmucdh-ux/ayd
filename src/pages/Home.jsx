@@ -81,35 +81,93 @@ export default function Home() {
     <div className="bg-background min-h-screen">
       {/* Hero Banner */}
       <div className="px-4 pt-4">
-        <motion.div
-          key={bannerIdx}
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className={`relative rounded-3xl bg-gradient-to-br ${banner.color} overflow-hidden p-5 min-h-[180px] flex flex-col justify-between`}
-        >
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 text-7xl opacity-20 select-none">{banner.emoji}</div>
-          <div>
-            <p className="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">AYD Health</p>
-            <h2 className="text-white font-bold text-2xl leading-tight whitespace-pre-line">{banner.title}</h2>
-            <p className="text-white/75 text-sm mt-1.5 max-w-[65%]">{banner.subtitle}</p>
-          </div>
-          <Link
-            to={`/shop?category=${banner.filter}`}
-            className="self-start mt-3 flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors backdrop-blur-sm"
+        <div className="relative rounded-3xl overflow-hidden min-h-[190px]">
+          <motion.div
+            key={bannerIdx}
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -30 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className={`bg-gradient-to-br ${banner.color} p-5 min-h-[190px] flex flex-col justify-between`}
           >
-            {banner.cta} <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            {/* Animated background blobs */}
+            <motion.div
+              className="absolute right-[-20px] top-[-20px] w-44 h-44 rounded-full bg-white/10"
+              animate={{ scale: [1, 1.12, 1], opacity: [0.15, 0.22, 0.15] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.div
+              className="absolute right-8 bottom-[-30px] w-28 h-28 rounded-full bg-white/8"
+              animate={{ scale: [1, 1.18, 1], opacity: [0.1, 0.18, 0.1] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+            />
 
-          {/* Dots */}
-          <div className="absolute bottom-3 right-4 flex gap-1.5">
-            {BANNERS.map((_, i) => (
-              <button key={i} onClick={() => setBannerIdx(i)}
-                className={`w-1.5 h-1.5 rounded-full transition-all ${i === bannerIdx ? 'bg-white w-4' : 'bg-white/40'}`}
-              />
-            ))}
-          </div>
-        </motion.div>
+            {/* Emoji */}
+            <motion.div
+              key={banner.emoji + bannerIdx}
+              className="absolute right-5 top-1/2 -translate-y-1/2 text-8xl select-none pointer-events-none"
+              initial={{ opacity: 0, scale: 0.6, rotate: -10 }}
+              animate={{ opacity: 0.22, scale: 1, rotate: 0 }}
+              transition={{ duration: 0.5, ease: 'backOut' }}
+            >
+              {banner.emoji}
+            </motion.div>
+
+            <div className="relative z-10">
+              <motion.p
+                key={'tag' + bannerIdx}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.3 }}
+                className="text-white/70 text-[10px] font-bold uppercase tracking-[0.2em] mb-1"
+              >
+                AYD Health
+              </motion.p>
+              <motion.h2
+                key={'title' + bannerIdx}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.18, duration: 0.35 }}
+                className="text-white font-extrabold text-2xl leading-tight whitespace-pre-line drop-shadow-sm"
+              >
+                {banner.title}
+              </motion.h2>
+              <motion.p
+                key={'sub' + bannerIdx}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.26, duration: 0.35 }}
+                className="text-white/80 text-sm mt-1.5 max-w-[60%] leading-snug"
+              >
+                {banner.subtitle}
+              </motion.p>
+            </div>
+
+            <motion.div
+              key={'cta' + bannerIdx}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.32, duration: 0.35 }}
+              className="relative z-10 mt-3 flex items-center justify-between"
+            >
+              <Link
+                to={`/shop?category=${banner.filter}`}
+                className="flex items-center gap-1.5 bg-white/25 hover:bg-white/35 text-white text-sm font-bold px-4 py-2 rounded-full backdrop-blur-sm transition-colors duration-200 border border-white/20"
+              >
+                {banner.cta} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+
+              {/* Dots */}
+              <div className="flex gap-1.5 pr-1">
+                {BANNERS.map((_, i) => (
+                  <button key={i} onClick={() => setBannerIdx(i)}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${i === bannerIdx ? 'bg-white w-5' : 'bg-white/40 w-1.5'}`}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
 
       {/* Quick Categories */}

@@ -18,7 +18,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
       {/* Top bar */}
-      <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-50 glass border-b border-border/50 px-4 py-2.5 flex items-center justify-between">
         <AYDLogo size="sm" />
         <Link to="/cart" className="relative p-2 rounded-xl hover:bg-secondary transition-colors">
           <ShoppingCart className="w-5 h-5 text-forest" />
