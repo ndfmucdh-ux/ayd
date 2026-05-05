@@ -48,10 +48,10 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-forest to-forest-light px-4 pt-6 pb-8">
+      {/* Profile hero — user info card */}
+      <div className="bg-gradient-to-br from-forest to-forest-light px-4 pt-5 pb-8">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="font-bold text-white text-xl">Profile</h1>
+          <h1 className="font-bold text-white text-lg">My Profile</h1>
           <button onClick={handleLogout} className="p-2 rounded-xl bg-white/10 hover:bg-white/20">
             <LogOut className="w-4 h-4 text-white" />
           </button>

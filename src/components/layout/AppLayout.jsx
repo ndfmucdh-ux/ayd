@@ -35,23 +35,59 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
-      {/* Dynamic green header — expands when at top, shrinks when scrolled */}
+      {/* Dynamic green hero header */}
       <motion.header
-        animate={{ paddingTop: scrolled ? 10 : 20, paddingBottom: scrolled ? 8 : 16 }}
-        transition={{ duration: 0.25, ease: 'easeInOut' }}
-        className="sticky top-0 z-50 bg-gradient-to-r from-forest to-forest-light px-5 flex items-center justify-between shadow-forest"
+        animate={{
+          paddingTop: scrolled ? 10 : 20,
+          paddingBottom: scrolled ? 10 : 20,
+        }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="sticky top-0 z-50 bg-gradient-to-br from-forest to-forest-light px-5 flex items-center justify-between shadow-forest overflow-hidden"
       >
+        {/* Background blob decoration */}
+        <div className="absolute right-[-24px] top-[-24px] w-32 h-32 rounded-full bg-white/10 pointer-events-none" />
+
+        {/* Logo + brand */}
         <motion.div
-          animate={{ scale: scrolled ? 0.88 : 1 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          className="flex items-center gap-3 relative z-10"
+          animate={{ scale: scrolled ? 0.85 : 1 }}
+          transition={{ duration: 0.3, ease: 'easeInOut' }}
           style={{ transformOrigin: 'left center' }}
         >
-          <AYDLogo size="md" showText={true} whiteText />
+          <AYDLogo size="md" showText={false} whiteText />
+          <AnimatePresence>
+            {!scrolled && (
+              <motion.div
+                key="brand-text"
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -6 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col leading-none"
+              >
+                <span className="font-extrabold text-white text-lg tracking-tight">AYD Health</span>
+                <span className="text-white/60 text-[10px] font-semibold uppercase tracking-widest">Natural Supplements</span>
+              </motion.div>
+            )}
+            {scrolled && (
+              <motion.span
+                key="brand-compact"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="font-extrabold text-white text-base tracking-tight"
+              >
+                AYD Health
+              </motion.span>
+            )}
+          </AnimatePresence>
         </motion.div>
 
+        {/* Cart */}
         <Link
           to="/cart"
-          className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200"
+          className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200 z-10"
           aria-label="View cart"
         >
           <ShoppingCart className="w-5 h-5 text-white" strokeWidth={1.8} />
