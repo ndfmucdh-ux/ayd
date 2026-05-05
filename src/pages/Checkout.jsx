@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useCart } from '@/hooks/useCart';
-import { ArrowLeft, MapPin, CreditCard, CheckCircle2, Loader2, Package } from 'lucide-react';
+import { ArrowLeft, MapPin, CreditCard, CheckCircle2, Loader2, Package, ShieldCheck, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const STATES = ['FL', 'NY', 'CA', 'TX', 'IL', 'PA', 'OH', 'GA', 'NC', 'MI', 'Other'];
@@ -13,60 +13,74 @@ export default function Checkout() {
   const { items, subtotal, clearCart } = useCart();
   const { promoCode, discount = 0, freeShipping = false } = location.state || {};
 
-  const [step, setStep] = useState(1); // 1: address, 2: payment, 3: confirm
+  const [step, setStep] = useState(1); // 1: address, 2: confirm+pay
   const [address, setAddress] = useState({ name: '', line1: '', line2: '', city: '', state: 'FL', zip: '', country: 'US' });
-  const [payment, setPayment] = useState({ method: 'card', cardLast4: '' });
   const [placing, setPlacing] = useState(false);
-  const [orderResult, setOrderResult] = useState(null);
+  const [stripeSuccess, setStripeSuccess] = useState(false);
 
   const shippingCost = freeShipping ? 0 : 7.99;
   const total = subtotal - discount + shippingCost;
 
-  const placeOrder = async () => {
+  // Detect Stripe return
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stripe') === 'success') {
+      clearCart();
+      setStripeSuccess(true);
+      setStep(3);
+    }
+  }, []);
+
+  const goToStripe = async () => {
+    // Block checkout inside iframe (editor preview)
+    if (window.self !== window.top) {
+      alert('Stripe checkout only works on the published app. Please open the published app to complete payment.');
+      return;
+    }
     setPlacing(true);
     try {
-      const res = await base44.functions.invoke('createOrder', {
+      const res = await base44.functions.invoke('createStripeCheckout', {
         items: items.map(i => ({
           productId: i.productId,
           productName: i.productName,
           productImage: i.productImage,
           price: i.price,
           quantity: i.quantity,
-          isSubscription: i.isSubscription
+          isSubscription: i.isSubscription,
+          subscriptionInterval: i.subscriptionInterval,
         })),
         shippingAddress: address,
         promoCode,
-        paymentMethod: payment.method
+        discount,
+        freeShipping,
       });
-      setOrderResult(res.data);
-      await clearCart();
-      setStep(3);
+      if (res.data?.url) {
+        window.location.href = res.data.url;
+      } else {
+        alert('Could not start checkout. Please try again.');
+      }
     } catch (e) {
       console.error(e);
-      alert('Order failed. Please try again.');
+      alert('Checkout failed. Please try again.');
     }
     setPlacing(false);
   };
 
   if (step === 3) return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 text-center">
-      <motion_div className="animate-scale-in">
+      <div className="animate-scale-in">
         <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-10 h-10 text-green-500" />
         </div>
-        <h2 className="font-bold text-2xl text-foreground mb-2">Order Placed! 🌿</h2>
-        <p className="text-muted-foreground text-sm mb-1">Order #{orderResult?.orderId?.slice(-8).toUpperCase()}</p>
-        <p className="text-muted-foreground text-sm mb-2">Total: <span className="font-bold text-forest">${orderResult?.total?.toFixed(2)}</span></p>
-        {orderResult?.loyaltyPointsEarned > 0 && (
-          <p className="text-gold font-semibold text-sm mb-4">+{orderResult.loyaltyPointsEarned} loyalty points earned! ⭐</p>
-        )}
+        <h2 className="font-bold text-2xl text-foreground mb-2">Payment Confirmed! 🌿</h2>
+        <p className="text-muted-foreground text-sm mb-2">Your order has been placed successfully.</p>
         <p className="text-xs text-muted-foreground mb-6 max-w-xs">
           You'll receive a confirmation email shortly. Track your order in the Orders section of your profile.
         </p>
         <button onClick={() => navigate('/')} className="bg-forest text-white font-bold px-8 py-3.5 rounded-2xl">
           Back to Home
         </button>
-      </motion_div>
+      </div>
     </div>
   );
 
@@ -83,12 +97,12 @@ export default function Checkout() {
       {/* Progress */}
       <div className="px-4 mb-4">
         <div className="flex items-center gap-0">
-          {['Address', 'Payment', 'Confirm'].map((s, i) => (
+          {['Address', 'Review & Pay'].map((s, i) => (
             <div key={s} className="flex items-center flex-1">
               <div className={cn('w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition-colors', i+1 <= step ? 'bg-forest text-white' : 'bg-secondary text-muted-foreground')}>
                 {i+1 < step ? '✓' : i+1}
               </div>
-              {i < 2 && <div className={cn('h-0.5 flex-1 transition-colors', i+1 < step ? 'bg-forest' : 'bg-border')} />}
+              {i < 1 && <div className={cn('h-0.5 flex-1 transition-colors', i+1 < step ? 'bg-forest' : 'bg-border')} />}
               <span className={cn('text-[10px] font-medium ml-1 mr-2', i+1 <= step ? 'text-forest' : 'text-muted-foreground')}>{s}</span>
             </div>
           ))}
@@ -145,28 +159,26 @@ export default function Checkout() {
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-3">
               <CreditCard className="w-4 h-4 text-forest" />
-              <h2 className="font-bold text-foreground">Payment Method</h2>
+              <h2 className="font-bold text-foreground">Review & Pay</h2>
             </div>
-            {[
-              { value: 'apple_pay', label: '🍎 Apple Pay', sub: 'Fast, secure checkout' },
-              { value: 'card', label: '💳 Credit / Debit Card', sub: 'Visa, Mastercard, Amex' },
-            ].map(opt => (
-              <button key={opt.value} onClick={() => setPayment(p => ({...p, method: opt.value}))}
-                className={cn('w-full p-4 rounded-2xl border-2 text-left transition-all', payment.method === opt.value ? 'border-forest bg-forest/5' : 'border-border bg-card hover:border-forest/40')}
-              >
-                <p className="font-semibold text-foreground text-sm">{opt.label}</p>
-                <p className="text-xs text-muted-foreground">{opt.sub}</p>
-              </button>
-            ))}
-            {payment.method === 'card' && (
-              <div className="space-y-2 p-4 bg-sage-light rounded-2xl">
-                <input placeholder="Card Number" className="w-full px-3 py-2.5 bg-card border border-border rounded-xl text-sm" />
-                <div className="flex gap-2">
-                  <input placeholder="MM/YY" className="flex-1 px-3 py-2.5 bg-card border border-border rounded-xl text-sm" />
-                  <input placeholder="CVV" className="flex-1 px-3 py-2.5 bg-card border border-border rounded-xl text-sm" />
-                </div>
+
+            {/* Shipping summary */}
+            <div className="bg-sage-light rounded-2xl p-4 border border-border">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">Shipping To</p>
+              <p className="text-sm font-semibold text-foreground">{address.name}</p>
+              <p className="text-xs text-muted-foreground">{address.line1}{address.line2 ? `, ${address.line2}` : ''}</p>
+              <p className="text-xs text-muted-foreground">{address.city}, {address.state} {address.zip} · {address.country}</p>
+            </div>
+
+            {/* Stripe secure badge */}
+            <div className="flex items-center gap-2 bg-card border border-border rounded-2xl p-3">
+              <Lock className="w-4 h-4 text-forest flex-shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-foreground">Secure payment via Stripe</p>
+                <p className="text-[10px] text-muted-foreground">Cards, Apple Pay, Google Pay — 256-bit SSL encryption</p>
               </div>
-            )}
+              <ShieldCheck className="w-5 h-5 text-green-500 ml-auto flex-shrink-0" />
+            </div>
           </div>
         )}
 
@@ -200,15 +212,16 @@ export default function Checkout() {
           </button>
         )}
         {step === 2 && (
-          <button onClick={placeOrder} disabled={placing}
+          <button onClick={goToStripe} disabled={placing}
             className="w-full bg-forest text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-70"
           >
-            {placing ? <><Loader2 className="w-4 h-4 animate-spin" /> Placing Order…</> : `Place Order · $${total.toFixed(2)}`}
+            {placing
+              ? <><Loader2 className="w-4 h-4 animate-spin" /> Redirecting to Stripe…</>
+              : <><Lock className="w-4 h-4" /> Pay Securely · ${total.toFixed(2)}</>
+            }
           </button>
         )}
       </div>
     </div>
   );
 }
-
-const motion_div = ({ children, className }) => <div className={className}>{children}</div>;
