@@ -4,6 +4,7 @@ import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils';
 import AYDLogo from './AYDLogo';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState, useEffect } from 'react';
 
 const navItems = [
   { path: '/', icon: Home, label: 'Home' },
@@ -15,13 +16,44 @@ const navItems = [
 export default function AppLayout() {
   const location = useLocation();
   const { itemCount } = useCart();
+  const mainRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const onScroll = () => setScrolled(el.scrollTop > 40);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Reset scroll state on page change
+  useEffect(() => {
+    setScrolled(false);
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
-      {/* Green brand header */}
-      <header className="sticky top-0 z-50 bg-gradient-to-r from-forest to-forest-light px-5 pt-5 pb-4 flex items-center justify-between shadow-forest">
-        <AYDLogo size="md" showText={true} whiteText />
-        <Link to="/cart" className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200" aria-label="View cart">
+      {/* Dynamic green header — expands when at top, shrinks when scrolled */}
+      <motion.header
+        animate={{ paddingTop: scrolled ? 10 : 20, paddingBottom: scrolled ? 8 : 16 }}
+        transition={{ duration: 0.25, ease: 'easeInOut' }}
+        className="sticky top-0 z-50 bg-gradient-to-r from-forest to-forest-light px-5 flex items-center justify-between shadow-forest"
+      >
+        <motion.div
+          animate={{ scale: scrolled ? 0.88 : 1 }}
+          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          style={{ transformOrigin: 'left center' }}
+        >
+          <AYDLogo size="md" showText={true} whiteText />
+        </motion.div>
+
+        <Link
+          to="/cart"
+          className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200"
+          aria-label="View cart"
+        >
           <ShoppingCart className="w-5 h-5 text-white" strokeWidth={1.8} />
           <AnimatePresence>
             {itemCount > 0 && (
@@ -37,10 +69,10 @@ export default function AppLayout() {
             )}
           </AnimatePresence>
         </Link>
-      </header>
+      </motion.header>
 
       {/* Page content */}
-      <main className="flex-1 overflow-y-auto pb-20">
+      <main ref={mainRef} className="flex-1 overflow-y-auto pb-20">
         <Outlet />
       </main>
 
