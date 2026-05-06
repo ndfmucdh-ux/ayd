@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { CheckCircle2, Circle, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 
 const TODAY = new Date().toISOString().split('T')[0];
 
 export default function DailySupplementChecklist({ subscriptions, onCheckInChange }) {
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const [checked, setChecked] = useState({});
   const [loading, setLoading] = useState({});
 
@@ -56,8 +59,8 @@ export default function DailySupplementChecklist({ subscriptions, onCheckInChang
             <Zap className="w-3.5 h-3.5 text-gold" />
           </div>
           <div>
-            <p className="font-bold text-sm text-foreground">Today's Supplements</p>
-            <p className="text-[10px] text-muted-foreground">Check off what you've taken</p>
+            <p className="font-bold text-sm text-foreground">{t.todaysSupplements}</p>
+            <p className="text-[10px] text-muted-foreground">{t.checkOffTaken}</p>
           </div>
         </div>
         <AnimatePresence mode="wait">
@@ -68,7 +71,7 @@ export default function DailySupplementChecklist({ subscriptions, onCheckInChang
               animate={{ opacity: 1, scale: 1 }}
               className="text-[10px] font-bold text-green-600 bg-green-50 px-2.5 py-1 rounded-full"
             >
-              ✓ All done!
+              {t.allDone}
             </motion.span>
           ) : (
             <motion.span
@@ -162,7 +165,7 @@ export default function DailySupplementChecklist({ subscriptions, onCheckInChang
           animate={{ opacity: 1, y: 0 }}
           className="text-center text-xs text-forest font-semibold mt-3 pt-3 border-t border-border"
         >
-          🎉 Great job! Your energy score is updating.
+          {t.greatJob}
         </motion.p>
       )}
     </div>

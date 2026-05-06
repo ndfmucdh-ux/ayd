@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, TrendingUp, Zap, Moon, Activity } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -60,6 +61,8 @@ const TODAY = new Date().toISOString().split('T')[0];
 
 export default function HealthTracker() {
   const navigate = useNavigate();
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const [profile, setProfile] = useState(null);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -102,8 +105,8 @@ export default function HealthTracker() {
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div>
-          <h1 className="font-bold text-xl text-foreground">Health Tracker</h1>
-          <p className="text-xs text-muted-foreground">Energy & sleep vs supplement intake</p>
+          <h1 className="font-bold text-xl text-foreground">{t.healthTrackerTitle}</h1>
+          <p className="text-xs text-muted-foreground">{t.healthTrackerSubtitle}</p>
         </div>
       </div>
 
@@ -116,7 +119,7 @@ export default function HealthTracker() {
             <div className="bg-card rounded-2xl border border-border p-3 text-center shadow-card">
               <Zap className="w-5 h-5 text-gold mx-auto mb-1" />
               <p className="font-bold text-foreground text-base">{latest?.energy ?? '–'}</p>
-              <p className="text-[10px] text-muted-foreground">Energy /10</p>
+              <p className="text-[10px] text-muted-foreground">{t.energyScore}</p>
               <p className={`text-[10px] font-bold mt-0.5 ${Number(energyDelta) >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                 {Number(energyDelta) >= 0 ? '+' : ''}{energyDelta} trend
               </p>
@@ -124,7 +127,7 @@ export default function HealthTracker() {
             <div className="bg-card rounded-2xl border border-border p-3 text-center shadow-card">
               <Moon className="w-5 h-5 text-forest mx-auto mb-1" />
               <p className="font-bold text-foreground text-base">{latest?.sleep ?? '–'}h</p>
-              <p className="text-[10px] text-muted-foreground">Sleep</p>
+              <p className="text-[10px] text-muted-foreground">{t.sleep}</p>
               <p className={`text-[10px] font-bold mt-0.5 ${Number(sleepDelta) >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                 {Number(sleepDelta) >= 0 ? '+' : ''}{sleepDelta}h trend
               </p>
@@ -132,7 +135,7 @@ export default function HealthTracker() {
             <div className="bg-card rounded-2xl border border-border p-3 text-center shadow-card">
               <Activity className="w-5 h-5 text-purple-500 mx-auto mb-1" />
               <p className="font-bold text-foreground text-base">{activeSubs.length}</p>
-              <p className="text-[10px] text-muted-foreground">Active Subs</p>
+              <p className="text-[10px] text-muted-foreground">{t.activeSubs}</p>
               <p className="text-[10px] font-bold mt-0.5 text-forest">{latest?.supplementIntake ?? '–'}/10 dose</p>
             </div>
           </div>

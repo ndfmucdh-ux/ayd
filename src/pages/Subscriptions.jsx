@@ -1,24 +1,58 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2 } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2, AlertTriangle, CheckCircle2, Circle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FrequencySelector from '@/components/subscriptions/FrequencySelector';
 import DailyCheckIn from '@/components/subscriptions/DailyCheckIn';
+import { getTranslation, useLanguage } from '@/lib/i18n';
+
+const TODAY = new Date().toISOString().split('T')[0];
 
 export default function Subscriptions() {
   const navigate = useNavigate();
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const [subs, setSubs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null);
   const [frequencySub, setFrequencySub] = useState(null);
+  const [dailyChecked, setDailyChecked] = useState({});
+  const [checkLoading, setCheckLoading] = useState({});
 
   const load = async () => {
     try {
       const user = await base44.auth.me();
       const s = await base44.entities.Subscription.filter({ userId: user.id }, '-created_date', 20);
       setSubs(s);
+      // Initialize daily checked state
+      const initial = {};
+      s.forEach(sub => { initial[sub.id] = sub.lastCheckinDate === TODAY; });
+      setDailyChecked(initial);
     } catch (e) { console.error(e); }
     setLoading(false);
+  };
+
+  const toggleDailyCheck = async (sub) => {
+    const isChecked = dailyChecked[sub.id];
+    setCheckLoading(prev => ({ ...prev, [sub.id]: true }));
+    const newChecked = !isChecked;
+    const pillsRemaining = sub.pillsRemaining ?? sub.totalPills ?? 30;
+    const dailyDoses = sub.dailyDoses ?? 1;
+    await base44.entities.Subscription.update(sub.id, {
+      lastCheckinDate: newChecked ? TODAY : null,
+      pillsRemaining: newChecked
+        ? Math.max(0, pillsRemaining - dailyDoses)
+        : Math.min(sub.totalPills ?? 30, pillsRemaining + dailyDoses),
+    });
+    setDailyChecked(prev => ({ ...prev, [sub.id]: newChecked }));
+    setCheckLoading(prev => ({ ...prev, [sub.id]: false }));
+  };
+
+  const getLowSupplyWarning = (sub) => {
+    if (!sub.pillsRemaining || !sub.dailyDoses) return null;
+    const daysLeft = Math.floor(sub.pillsRemaining / (sub.dailyDoses || 1));
+    if (daysLeft <= 7) return daysLeft;
+    return null;
   };
 
   useEffect(() => {
@@ -69,20 +103,50 @@ export default function Subscriptions() {
           </div>
         ) : (
           subs.map(sub => (
-            <div key={sub.id} className="bg-card rounded-2xl border border-border p-4 mb-3 shadow-card">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="w-12 h-12 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
-                  {sub.productImage ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl">🌿</div>}
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-sm text-foreground">{sub.productName}</h3>
-                  <p className="text-xs text-muted-foreground capitalize">{sub.interval} · ${sub.price?.toFixed(2)}/delivery</p>
-                  <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 capitalize ${statusColors[sub.status]}`}>{sub.status}</span>
-                </div>
-                <div className="text-right">
-                  {sub.nextBillingDate && <p className="text-[10px] text-muted-foreground">Next: {new Date(sub.nextBillingDate).toLocaleDateString()}</p>}
-                </div>
+            <div key={sub.id} className={`bg-card rounded-2xl border p-4 mb-3 shadow-card ${getLowSupplyWarning(sub) !== null ? 'border-orange-300' : 'border-border'}`}>
+            {/* Low supply warning */}
+            {getLowSupplyWarning(sub) !== null && (
+              <div className="flex items-center gap-2 bg-orange-50 rounded-xl px-3 py-2 mb-3 border border-orange-200">
+                <AlertTriangle className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
+                <p className="text-xs font-semibold text-orange-600">
+                  {t.lowSupplyAlert}: ~{getLowSupplyWarning(sub)} {t.daysLeft} · {sub.pillsRemaining} {t.pillsRemaining}
+                </p>
               </div>
+            )}
+
+            <div className="flex items-start gap-3 mb-3">
+              <div className="w-12 h-12 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
+                {sub.productImage ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl">🌿</div>}
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-sm text-foreground">{sub.productName}</h3>
+                <p className="text-xs text-muted-foreground capitalize">{sub.interval} · ${sub.price?.toFixed(2)}/delivery</p>
+                <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 capitalize ${statusColors[sub.status]}`}>{sub.status}</span>
+              </div>
+              <div className="text-right">
+                {sub.nextBillingDate && <p className="text-[10px] text-muted-foreground">Next: {new Date(sub.nextBillingDate).toLocaleDateString()}</p>}
+                {/* Daily toggle */}
+                {sub.status === 'active' && (
+                  <button
+                    onClick={() => toggleDailyCheck(sub)}
+                    disabled={!!checkLoading[sub.id]}
+                    className={`mt-1.5 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                      dailyChecked[sub.id]
+                        ? 'bg-forest/10 text-forest border border-forest/20'
+                        : 'bg-secondary text-muted-foreground border border-border hover:border-forest/30'
+                    }`}
+                  >
+                    {checkLoading[sub.id]
+                      ? <Loader2 className="w-3 h-3 animate-spin" />
+                      : dailyChecked[sub.id]
+                        ? <CheckCircle2 className="w-3 h-3" />
+                        : <Circle className="w-3 h-3" />
+                    }
+                    {dailyChecked[sub.id] ? 'Taken ✓' : 'Take today'}
+                  </button>
+                )}
+              </div>
+            </div>
 
               {sub.status === 'active' && (
                 <DailyCheckIn sub={sub} onUpdated={load} />

@@ -3,21 +3,27 @@ import { Home, ShoppingBag, BookOpen, User, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils';
 import AYDLogo from './AYDLogo';
+import LanguageSelector from './LanguageSelector';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 
-const navItems = [
-  { path: '/', icon: Home, label: 'Home' },
-  { path: '/shop', icon: ShoppingBag, label: 'Shop' },
-  { path: '/learn', icon: BookOpen, label: 'Learn' },
-  { path: '/profile', icon: User, label: 'Profile' },
-];
+function NavItems(t) {
+  return [
+    { path: '/', icon: Home, label: t.home },
+    { path: '/shop', icon: ShoppingBag, label: t.shop },
+    { path: '/learn', icon: BookOpen, label: t.learn },
+    { path: '/profile', icon: User, label: t.profile },
+  ];
+}
 
 export default function AppLayout() {
   const location = useLocation();
   const { itemCount } = useCart();
   const mainRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
+  const lang = useLanguage();
+  const t = getTranslation(lang);
 
   useEffect(() => {
     const el = mainRef.current;
@@ -84,10 +90,12 @@ export default function AppLayout() {
           </AnimatePresence>
         </motion.div>
 
-        {/* Cart */}
+        {/* Language + Cart */}
+        <div className="flex items-center gap-2 z-10">
+        <LanguageSelector />
         <Link
           to="/cart"
-          className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200 z-10"
+          className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-200"
           aria-label="View cart"
         >
           <ShoppingCart className="w-5 h-5 text-white" strokeWidth={1.8} />
@@ -105,7 +113,8 @@ export default function AppLayout() {
             )}
           </AnimatePresence>
         </Link>
-      </motion.header>
+        </div>
+        </motion.header>
 
       {/* Page content */}
       <main ref={mainRef} className="flex-1 overflow-y-auto pb-20">
@@ -115,7 +124,7 @@ export default function AppLayout() {
       {/* Bottom navigation */}
       <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-50 bg-white/90 backdrop-blur-xl border-t border-border/40">
         <div className="flex items-center justify-around px-2 py-2">
-          {navItems.map(({ path, icon: Icon, label }) => {
+          {NavItems(t).map(({ path, icon: Icon, label }) => {
             const active = path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
             return (
               <Link

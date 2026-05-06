@@ -32,7 +32,28 @@ export function useCart() {
     }
   }, []);
 
-  useEffect(() => { loadCart(); }, [loadCart]);
+  useEffect(() => {
+    loadCart();
+    // Real-time subscription so cart badge updates instantly across all pages
+    let unsubscribe = null;
+    getCachedUser().then(user => {
+      if (user) {
+        unsubscribe = base44.entities.CartItem.subscribe((event) => {
+          if (event.type === 'create') {
+            setItems(prev => {
+              const exists = prev.find(i => i.id === event.id);
+              return exists ? prev : [...prev, event.data];
+            });
+          } else if (event.type === 'update') {
+            setItems(prev => prev.map(i => i.id === event.id ? event.data : i));
+          } else if (event.type === 'delete') {
+            setItems(prev => prev.filter(i => i.id !== event.id));
+          }
+        });
+      }
+    });
+    return () => { if (unsubscribe) unsubscribe(); };
+  }, [loadCart]);
 
   const addItem = useCallback(async (product, quantity = 1, isSubscription = false) => {
     const user = await getCachedUser();

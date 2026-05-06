@@ -23,6 +23,7 @@ import Orders from '@/pages/Orders';
 import Subscriptions from '@/pages/Subscriptions';
 import BarcodeScanner from '@/pages/BarcodeScanner';
 import HealthTracker from '@/pages/HealthTracker';
+import ScanLog from '@/pages/ScanLog';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -58,6 +59,7 @@ const AuthenticatedApp = () => {
         <Route path="/profile/subscriptions" element={<Subscriptions />} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/scanner" element={<BarcodeScanner />} />
+        <Route path="/scan-log" element={<ScanLog />} />
         <Route path="/health-tracker" element={<HealthTracker />} />
       </Route>
       {/* Full-screen pages (no nav) */}

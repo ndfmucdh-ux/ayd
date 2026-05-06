@@ -1,12 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, Camera, X, CheckCircle2, XCircle, Loader2, ScanLine, Sparkles, Clock, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Camera, X, CheckCircle2, XCircle, Loader2, ScanLine, Sparkles, Clock, ShoppingCart, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '@/hooks/useCart';
 
 export default function BarcodeScanner() {
   const navigate = useNavigate();
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
@@ -267,9 +271,14 @@ export default function BarcodeScanner() {
       {/* Scan History Log */}
       {scanLog.length > 0 && (
         <div className="px-4 mt-6">
-          <div className="flex items-center gap-2 mb-3">
-            <Clock className="w-4 h-4 text-muted-foreground" />
-            <h2 className="font-bold text-sm text-foreground">Recent Scans</h2>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-muted-foreground" />
+              <h2 className="font-bold text-sm text-foreground">{t.recentScans}</h2>
+            </div>
+            <Link to="/scan-log" className="text-xs text-forest font-semibold flex items-center gap-0.5">
+              View all <ChevronRight className="w-3 h-3" />
+            </Link>
           </div>
           <div className="space-y-2">
             {scanLog.map(entry => (

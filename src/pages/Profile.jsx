@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine, TrendingUp } from 'lucide-react';
+import { User, Package, Heart, RefreshCw, Star, ChevronRight, LogOut, Sparkles, ScanLine, TrendingUp, Clock } from 'lucide-react';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
 import WellnessChart from '@/components/profile/WellnessChart';
 import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
 
 export default function Profile() {
   const navigate = useNavigate();
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [orders, setOrders] = useState([]);
@@ -51,7 +54,7 @@ export default function Profile() {
       {/* Profile hero — user info card */}
       <div className="bg-gradient-to-br from-forest to-forest-light px-4 pt-5 pb-8">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="font-bold text-white text-lg">My Profile</h1>
+          <h1 className="font-bold text-white text-lg">{t.myProfile}</h1>
           <button onClick={handleLogout} className="p-2 rounded-xl bg-white/10 hover:bg-white/20">
             <LogOut className="w-4 h-4 text-white" />
           </button>
@@ -79,9 +82,9 @@ export default function Profile() {
       {/* Quick Stats */}
       <div className="mx-4 mt-0 grid grid-cols-3 gap-2">
         {[
-          { label: 'Orders', value: orders.length },
-          { label: 'Points', value: (profile?.loyaltyPoints || 0).toLocaleString() },
-          { label: 'Streak', value: `${profile?.streak || 0}d` },
+          { label: t.orders, value: orders.length },
+          { label: t.loyaltyPoints.split(' ')[0], value: (profile?.loyaltyPoints || 0).toLocaleString() },
+          { label: t.streak, value: `${profile?.streak || 0}d` },
         ].map(({ label, value }) => (
           <div key={label} className="bg-card rounded-2xl p-3 border border-border shadow-card text-center">
             <p className="font-bold text-forest text-base">{value}</p>
@@ -98,22 +101,23 @@ export default function Profile() {
       {/* Menu Sections */}
       <div className="px-4 mt-4 space-y-4">
         {/* Wellness */}
-        <Section title="Wellness">
-          <MenuItem icon={Sparkles} label="My Harmony Stack" sub="AI-personalized recommendations" to="/profile/quiz" />
-          <MenuItem icon={ScanLine} label="Barcode Scanner" sub="Check if a supplement fits your stack" to="/scanner" />
-          <MenuItem icon={TrendingUp} label="Health Tracker" sub="Energy & sleep vs supplement intake" to="/health-tracker" />
-          <MenuItem icon={Heart} label="Wishlist" sub={`${profile?.wishlist?.length || 0} saved items`} to="/profile/wishlist" />
+        <Section title={t.wellness}>
+          <MenuItem icon={Sparkles} label={t.myHarmonyStack} sub={t.aiPersonalized} to="/profile/quiz" />
+          <MenuItem icon={ScanLine} label={t.barcodeScanner} sub={t.checkSupplement} to="/scanner" />
+          <MenuItem icon={Clock} label={t.recentScans} sub="View & re-order scanned products" to="/scan-log" />
+          <MenuItem icon={TrendingUp} label={t.healthTracker} sub={t.energySleep} to="/health-tracker" />
+          <MenuItem icon={Heart} label={t.wishlist} sub={`${profile?.wishlist?.length || 0} ${t.savedItems}`} to="/profile/wishlist" />
         </Section>
 
         {/* Orders & Subs */}
-        <Section title="Orders & Subscriptions">
-          <MenuItem icon={Package} label="Order History" sub={`${orders.length} order${orders.length !== 1 ? 's' : ''}`} to="/orders" />
-          <MenuItem icon={RefreshCw} label="My Subscriptions" sub="Manage, pause, or swap" to="/profile/subscriptions" />
+        <Section title={t.ordersAndSubs}>
+          <MenuItem icon={Package} label={t.orderHistory} sub={`${orders.length} order${orders.length !== 1 ? 's' : ''}`} to="/orders" />
+          <MenuItem icon={RefreshCw} label={t.mySubscriptions} sub={t.manageSubscriptions} to="/profile/subscriptions" />
         </Section>
 
         {/* Loyalty */}
-        <Section title="Loyalty">
-          <MenuItem icon={Star} label="Loyalty Dashboard" sub={`${tier} — ${profile?.loyaltyPoints || 0} points`} to="/profile/loyalty" />
+        <Section title={t.loyalty}>
+          <MenuItem icon={Star} label={t.loyaltyDashboard} sub={`${tier} — ${profile?.loyaltyPoints || 0} ${t.pts}`} to="/profile/loyalty" />
         </Section>
 
         {/* Wellness Chart */}
@@ -123,8 +127,8 @@ export default function Profile() {
         {orders.length > 0 && (
           <div className="bg-card rounded-2xl border border-border overflow-hidden shadow-card mx-0">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-              <h3 className="font-bold text-sm text-foreground">Recent Orders</h3>
-              <Link to="/orders" className="text-xs text-forest font-semibold">View all</Link>
+              <h3 className="font-bold text-sm text-foreground">{t.recentOrders}</h3>
+              <Link to="/orders" className="text-xs text-forest font-semibold">{t.viewAll}</Link>
             </div>
             {orders.map(order => (
               <Link key={order.id} to={`/orders/${order.id}`} className="flex items-center justify-between px-4 py-3 hover:bg-secondary/50 border-b border-border last:border-b-0">

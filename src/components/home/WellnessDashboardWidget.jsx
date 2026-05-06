@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { Target, RefreshCw, Star, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getTranslation, useLanguage } from '@/lib/i18n';
 
 const GOAL_EMOJIS = {
   'Energy': '⚡',
@@ -18,6 +18,8 @@ const GOAL_EMOJIS = {
 const TIER_MILESTONES = [250, 500, 1000, 1500, 2000, 3000];
 
 export default function WellnessDashboardWidget({ profile, subscriptions = [] }) {
+  const lang = useLanguage();
+  const t = getTranslation(lang);
   const goals = profile?.goals || [];
   const points = profile?.loyaltyPoints || 0;
   const tier = profile?.loyaltyTier || 'Bronze';
@@ -42,10 +44,10 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
     <div className="mx-4 mt-5 bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-        <h3 className="font-bold text-sm text-foreground">My Wellness Summary</h3>
-        <Link to="/profile" className="text-[10px] text-forest font-semibold flex items-center gap-0.5">
-          View profile <ChevronRight className="w-3 h-3" />
-        </Link>
+        <h3 className="font-bold text-sm text-foreground">{t.myWellnessSummary}</h3>
+        <a href="/profile" className="text-[10px] text-forest font-semibold flex items-center gap-0.5">
+          {t.viewProfile} <ChevronRight className="w-3 h-3" />
+        </a>
       </div>
 
       <div className="p-4 space-y-4">
@@ -53,7 +55,7 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
         <div>
           <div className="flex items-center gap-1.5 mb-2">
             <Target className="w-3.5 h-3.5 text-forest" />
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Health Goals</p>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">{t.healthGoals}</p>
           </div>
           {goals.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
@@ -64,9 +66,9 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
               ))}
             </div>
           ) : (
-            <Link to="/profile/quiz" className="text-xs text-muted-foreground underline">
-              Take the quiz to set your goals →
-            </Link>
+            <a href="/profile/quiz" className="text-xs text-muted-foreground underline">
+              {t.takeQuiz}
+            </a>
           )}
         </div>
 
@@ -74,7 +76,7 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
         <div>
           <div className="flex items-center gap-1.5 mb-2">
             <RefreshCw className="w-3.5 h-3.5 text-forest" />
-            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Active Subscriptions</p>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">{t.activeSubscriptions}</p>
           </div>
           {activeSubs.length > 0 ? (
             <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-none">
@@ -93,9 +95,9 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
               ))}
             </div>
           ) : (
-            <Link to="/shop" className="text-xs text-muted-foreground underline">
-              No active subscriptions — subscribe & save 15% →
-            </Link>
+            <a href="/shop" className="text-xs text-muted-foreground underline">
+              {t.noActiveSubs}
+            </a>
           )}
         </div>
 
@@ -104,7 +106,7 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-1.5">
               <Star className="w-3.5 h-3.5 text-gold fill-gold" />
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Loyalty Points</p>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">{t.loyaltyPoints}</p>
             </div>
             <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', tierColors[tier])}>
               {tier}
@@ -112,7 +114,7 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
           </div>
           <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
             <span className="font-bold text-forest text-sm">{points.toLocaleString()} pts</span>
-            {nextMilestone && <span>{pointsLeft.toLocaleString()} pts to next reward</span>}
+            {nextMilestone && <span>{pointsLeft.toLocaleString()} {t.ptsToNextReward}</span>}
           </div>
           <div className="w-full h-2.5 bg-secondary rounded-full overflow-hidden">
             <div
@@ -123,7 +125,7 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
           {nextMilestone && (
             <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5">
               <span>{prevMilestone.toLocaleString()}</span>
-              <span className="font-semibold">🎁 Reward at {nextMilestone.toLocaleString()} pts</span>
+              <span className="font-semibold">{t.rewardAt} {nextMilestone.toLocaleString()} {t.pts}</span>
               <span>{nextMilestone.toLocaleString()}</span>
             </div>
           )}
