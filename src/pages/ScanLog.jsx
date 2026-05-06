@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Clock, ShoppingCart, Trash2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Clock, ShoppingCart, Trash2, Sparkles, CheckCircle2, Search, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCart } from '@/hooks/useCart';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -17,6 +17,14 @@ export default function ScanLog() {
   });
   const [adding, setAdding] = useState({});
   const [added, setAdded] = useState({});
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() =>
+    search.trim()
+      ? scanLog.filter(e => e.productName?.toLowerCase().includes(search.toLowerCase()))
+      : scanLog,
+    [scanLog, search]
+  );
 
   const handleAddToCart = async (entry) => {
     if (adding[entry.id] || added[entry.id]) return;
@@ -64,6 +72,31 @@ export default function ScanLog() {
         )}
       </div>
 
+      {/* Search bar */}
+      {scanLog.length > 0 && (
+        <div className="px-4 mb-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search scanned products..."
+              className="w-full pl-9 pr-9 py-2.5 bg-card border border-border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-forest/30"
+            />
+            {search && (
+              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+                <X className="w-3.5 h-3.5 text-muted-foreground" />
+              </button>
+            )}
+          </div>
+          {search && (
+            <p className="text-[10px] text-muted-foreground mt-1.5 px-1">
+              {filtered.length} result{filtered.length !== 1 ? 's' : ''} for "{search}"
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="px-4 mt-2">
         {scanLog.length === 0 ? (
           <div className="py-16 text-center">
@@ -75,8 +108,16 @@ export default function ScanLog() {
             </button>
           </div>
         ) : (
+          <>
+          {filtered.length === 0 && search && (
+            <div className="py-10 text-center">
+              <Search className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+              <p className="text-sm font-semibold text-foreground">No matches</p>
+              <p className="text-xs text-muted-foreground mt-1">Try a different search term</p>
+            </div>
+          )}
           <AnimatePresence>
-            {scanLog.map((entry, i) => (
+            {filtered.map((entry, i) => (
               <motion.div
                 key={entry.id}
                 initial={{ opacity: 0, y: 12 }}
@@ -134,6 +175,7 @@ export default function ScanLog() {
               </motion.div>
             ))}
           </AnimatePresence>
+          </>
         )}
       </div>
     </div>

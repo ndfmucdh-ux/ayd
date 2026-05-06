@@ -1,4 +1,4 @@
-import { Target, RefreshCw, Star, ChevronRight } from 'lucide-react';
+import { Target, RefreshCw, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getTranslation, useLanguage } from '@/lib/i18n';
 
@@ -43,11 +43,8 @@ export default function WellnessDashboardWidget({ profile, subscriptions = [] })
   return (
     <div className="mx-4 mt-5 bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-border">
         <h3 className="font-bold text-sm text-foreground">{t.myWellnessSummary}</h3>
-        <a href="/profile" className="text-[10px] text-forest font-semibold flex items-center gap-0.5">
-          {t.viewProfile} <ChevronRight className="w-3 h-3" />
-        </a>
       </div>
 
       <div className="p-4 space-y-4">

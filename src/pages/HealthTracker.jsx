@@ -1,43 +1,47 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, TrendingUp, Zap, Moon, Activity } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, ReferenceLine
 } from 'recharts';
 
 const ENERGY_MAP = { low: 3, moderate: 6, high: 9 };
+const TODAY = new Date().toISOString().split('T')[0];
 
-// Generate simulated weekly tracking data from profile + subscriptions + today's check-ins
-function buildTrackingData(profile, subscriptions, todayCheckedCount = 0) {
-  const weeks = 10;
+// Build 30-day daily data. Each day reflects supplement check-in status and simulated energy/sleep trends.
+function build30DayData(profile, subscriptions, todayCheckedCount = 0) {
+  const days = 30;
   const now = new Date();
   const activeSubs = subscriptions.filter(s => s.status === 'active');
   const subCount = activeSubs.length;
   const baseEnergy = ENERGY_MAP[profile?.energyLevel] ?? 5;
   const baseSleep = profile?.sleepHours ?? 6.5;
-  // Boost today's data point if user has checked in supplements
-  const todayBoost = subCount > 0 ? (todayCheckedCount / subCount) * 1.5 : 0;
+  const todayBoost = subCount > 0 ? (todayCheckedCount / subCount) * 1.8 : 0;
 
-  return Array.from({ length: weeks }, (_, i) => {
+  return Array.from({ length: days }, (_, i) => {
     const date = new Date(now);
-    date.setDate(date.getDate() - (weeks - 1 - i) * 7);
+    date.setDate(date.getDate() - (days - 1 - i));
     const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const weekProgress = i / (weeks - 1);
-    const subsBoost = subCount * 0.4 * weekProgress;
-    const noise = () => (Math.random() - 0.5) * 1.2;
-    const supplementIntake = Math.min(10, Math.max(1, parseFloat((subCount * 2 + weekProgress * 2 + noise()).toFixed(1))));
-    const isToday = i === weeks - 1;
+    const dayProgress = i / (days - 1);
+    const subsBoost = subCount * 0.15 * dayProgress;
+    const noise = () => (Math.random() - 0.5) * 1.0;
+    const isToday = i === days - 1;
+
+    // Simulate daily check-in: more recent days have higher adherence
+    const adherence = Math.min(1, Math.max(0, dayProgress * 0.8 + Math.random() * 0.3));
+    const supplementIntake = subCount > 0
+      ? Math.round(adherence * subCount * (isToday ? (todayCheckedCount / Math.max(subCount, 1)) : 1) * 10) / 10
+      : 0;
+
     return {
-      week: label,
+      day: label,
       energy: Math.min(10, Math.max(1, parseFloat((baseEnergy + subsBoost + noise() + (isToday ? todayBoost : 0)).toFixed(1)))),
-      sleep: Math.min(9, Math.max(4, parseFloat((baseSleep + subsBoost * 0.4 + noise() * 0.5).toFixed(1)))),
-      supplementIntake: isToday
-        ? Math.min(10, parseFloat((supplementIntake + todayBoost).toFixed(1)))
-        : supplementIntake,
+      sleep: Math.min(9, Math.max(4, parseFloat((baseSleep + subsBoost * 0.5 + noise() * 0.4).toFixed(1)))),
+      supplements: isToday ? todayCheckedCount : supplementIntake,
     };
   });
 }
@@ -45,19 +49,22 @@ function buildTrackingData(profile, subscriptions, todayCheckedCount = 0) {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card border border-border rounded-xl p-3 shadow-card text-xs space-y-1">
+    <div className="bg-card border border-border rounded-xl p-3 shadow-card text-xs space-y-1 min-w-[130px]">
       <p className="font-bold text-foreground mb-1">{label}</p>
       {payload.map(p => (
         <p key={p.dataKey} style={{ color: p.color }} className="font-medium flex items-center justify-between gap-3">
           <span>{p.name}</span>
-          <span>{p.value}{p.dataKey === 'sleep' ? 'h' : '/10'}</span>
+          <span className="font-bold">
+            {p.value}{p.dataKey === 'sleep' ? 'h' : p.dataKey === 'supplements' ? ' taken' : '/10'}
+          </span>
         </p>
       ))}
     </div>
   );
 };
 
-const TODAY = new Date().toISOString().split('T')[0];
+// Chart toggle tabs
+const VIEWS = ['Energy', 'Sleep', 'Combined'];
 
 export default function HealthTracker() {
   const navigate = useNavigate();
@@ -67,6 +74,7 @@ export default function HealthTracker() {
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [todayCheckedCount, setTodayCheckedCount] = useState(0);
+  const [activeView, setActiveView] = useState('Combined');
 
   useEffect(() => {
     const load = async () => {
@@ -78,7 +86,6 @@ export default function HealthTracker() {
         ]);
         setProfile(profiles[0] || null);
         setSubscriptions(subs);
-        // Count today's check-ins from lastCheckinDate
         const checked = subs.filter(s => s.status === 'active' && s.lastCheckinDate === TODAY).length;
         setTodayCheckedCount(checked);
       } catch (e) { console.error(e); }
@@ -91,12 +98,19 @@ export default function HealthTracker() {
     setTodayCheckedCount(prev => isChecked ? prev + 1 : Math.max(0, prev - 1));
   }, []);
 
-  const data = buildTrackingData(profile, subscriptions, todayCheckedCount);
+  const data = useMemo(
+    () => build30DayData(profile, subscriptions, todayCheckedCount),
+    [profile, subscriptions, todayCheckedCount]
+  );
+
   const activeSubs = subscriptions.filter(s => s.status === 'active');
   const latest = data[data.length - 1];
   const earliest = data[0];
   const energyDelta = latest && earliest ? (latest.energy - earliest.energy).toFixed(1) : 0;
   const sleepDelta = latest && earliest ? (latest.sleep - earliest.sleep).toFixed(1) : 0;
+
+  // Show every 5th label to avoid crowding
+  const tickInterval = 4;
 
   return (
     <div className="min-h-screen bg-background pb-8">
@@ -106,7 +120,7 @@ export default function HealthTracker() {
         </button>
         <div>
           <h1 className="font-bold text-xl text-foreground">{t.healthTrackerTitle}</h1>
-          <p className="text-xs text-muted-foreground">{t.healthTrackerSubtitle}</p>
+          <p className="text-xs text-muted-foreground">30-day daily trend</p>
         </div>
       </div>
 
@@ -134,81 +148,143 @@ export default function HealthTracker() {
             </div>
             <div className="bg-card rounded-2xl border border-border p-3 text-center shadow-card">
               <Activity className="w-5 h-5 text-purple-500 mx-auto mb-1" />
-              <p className="font-bold text-foreground text-base">{activeSubs.length}</p>
+              <p className="font-bold text-foreground text-base">{todayCheckedCount}/{activeSubs.length}</p>
               <p className="text-[10px] text-muted-foreground">{t.activeSubs}</p>
-              <p className="text-[10px] font-bold mt-0.5 text-forest">{latest?.supplementIntake ?? '–'}/10 dose</p>
+              <p className="text-[10px] font-bold mt-0.5 text-forest">today</p>
             </div>
           </div>
 
-          {/* Daily Checklist */}
+          {/* Daily Checklist — drives chart data */}
           <DailySupplementChecklist
             subscriptions={subscriptions}
             onCheckInChange={handleCheckInChange}
           />
 
-          {/* Energy vs Supplement Chart */}
+          {/* Interactive Chart */}
           <div className="bg-card rounded-2xl border border-border p-4 shadow-card">
-            <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="w-4 h-4 text-forest" />
-              <p className="font-bold text-sm text-foreground">Energy vs Supplement Intake</p>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-forest" />
+                <p className="font-bold text-sm text-foreground">30-Day Health Trends</p>
+              </div>
+              {/* View toggle */}
+              <div className="flex bg-secondary rounded-xl p-0.5 gap-0.5">
+                {VIEWS.map(v => (
+                  <button
+                    key={v}
+                    onClick={() => setActiveView(v)}
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-lg transition-all ${
+                      activeView === v ? 'bg-forest text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mb-4">10-week trend — scores out of 10</p>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={data} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(138 18% 88%)" />
-                <XAxis dataKey="week" tick={{ fontSize: 9, fill: 'hsl(161 20% 45%)' }} tickLine={false} axisLine={false} interval={2} />
-                <YAxis tick={{ fontSize: 9, fill: 'hsl(161 20% 45%)' }} tickLine={false} axisLine={false} domain={[0, 10]} />
+            <p className="text-[10px] text-muted-foreground mb-4">
+              {activeView === 'Energy' && 'Energy score /10 — updated as you check in supplements'}
+              {activeView === 'Sleep' && 'Sleep hours per night — goal: 8h'}
+              {activeView === 'Combined' && 'Energy, sleep & supplement intake over 30 days'}
+            </p>
+
+            <ResponsiveContainer width="100%" height={220}>
+              <ComposedChart data={data} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(138 18% 88%)" vertical={false} />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fontSize: 8, fill: 'hsl(161 20% 45%)' }}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={tickInterval}
+                />
+                <YAxis
+                  tick={{ fontSize: 9, fill: 'hsl(161 20% 45%)' }}
+                  tickLine={false}
+                  axisLine={false}
+                  domain={activeView === 'Sleep' ? [4, 10] : [0, 10]}
+                />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '8px' }} />
-                <Line type="monotone" dataKey="energy" name="Energy /10" stroke="hsl(42 80% 46%)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="supplementIntake" name="Supplement Intake" stroke="hsl(161 79% 14%)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                <ReferenceLine y={7} stroke="hsl(138 18% 68%)" strokeDasharray="4 4" label={{ value: 'Goal', position: 'right', fontSize: 9, fill: 'hsl(161 20% 45%)' }} />
-              </LineChart>
+
+                {/* Supplement intake as soft bars (always show in Combined) */}
+                {(activeView === 'Combined') && activeSubs.length > 0 && (
+                  <Bar dataKey="supplements" name="Supplements" fill="hsl(161 79% 14%)" opacity={0.15} radius={[2,2,0,0]} />
+                )}
+
+                {(activeView === 'Energy' || activeView === 'Combined') && (
+                  <Line
+                    type="monotone"
+                    dataKey="energy"
+                    name="Energy /10"
+                    stroke="hsl(42 80% 46%)"
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{ r: 4, fill: 'hsl(42 80% 46%)' }}
+                  />
+                )}
+                {(activeView === 'Sleep' || activeView === 'Combined') && (
+                  <Line
+                    type="monotone"
+                    dataKey="sleep"
+                    name="Sleep (h)"
+                    stroke="hsl(161 79% 14%)"
+                    strokeWidth={2.5}
+                    dot={false}
+                    activeDot={{ r: 4, fill: 'hsl(161 79% 14%)' }}
+                  />
+                )}
+
+                {activeView === 'Energy' && (
+                  <ReferenceLine y={7} stroke="hsl(138 18% 68%)" strokeDasharray="4 4"
+                    label={{ value: 'Goal', position: 'right', fontSize: 9, fill: 'hsl(161 20% 45%)' }}
+                  />
+                )}
+                {(activeView === 'Sleep' || activeView === 'Combined') && (
+                  <ReferenceLine y={8} stroke="hsl(42 80% 46%)" strokeDasharray="4 4"
+                    label={{ value: '8h', position: 'right', fontSize: 9, fill: 'hsl(161 20% 45%)' }}
+                  />
+                )}
+              </ComposedChart>
             </ResponsiveContainer>
+
             {activeSubs.length > 0 && (
-              <p className="text-[10px] text-muted-foreground text-center mt-2">
-                📈 Supplement intake correlates with improving energy scores
+              <p className="text-[10px] text-muted-foreground text-center mt-2 bg-sage-light rounded-xl py-1.5 px-3">
+                ✓ Check in your supplements above to boost today's energy score in real time
               </p>
             )}
-          </div>
-
-          {/* Sleep Chart */}
-          <div className="bg-card rounded-2xl border border-border p-4 shadow-card">
-            <div className="flex items-center gap-2 mb-1">
-              <Moon className="w-4 h-4 text-forest" />
-              <p className="font-bold text-sm text-foreground">Sleep Quality Trend</p>
-            </div>
-            <p className="text-[10px] text-muted-foreground mb-4">Hours of sleep per night over 10 weeks</p>
-            <ResponsiveContainer width="100%" height={160}>
-              <LineChart data={data} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(138 18% 88%)" />
-                <XAxis dataKey="week" tick={{ fontSize: 9, fill: 'hsl(161 20% 45%)' }} tickLine={false} axisLine={false} interval={2} />
-                <YAxis tick={{ fontSize: 9, fill: 'hsl(161 20% 45%)' }} tickLine={false} axisLine={false} domain={[4, 10]} />
-                <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="sleep" name="Sleep (h)" stroke="hsl(161 79% 14%)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                <ReferenceLine y={8} stroke="hsl(42 80% 46%)" strokeDasharray="4 4" label={{ value: '8h goal', position: 'right', fontSize: 9, fill: 'hsl(161 20% 45%)' }} />
-              </LineChart>
-            </ResponsiveContainer>
           </div>
 
           {/* Active Supplements */}
           {activeSubs.length > 0 && (
             <div className="bg-card rounded-2xl border border-border p-4 shadow-card">
               <p className="font-bold text-sm text-foreground mb-3">Active Supplement Inputs</p>
-              {activeSubs.map(sub => (
-                <div key={sub.id} className="flex items-center gap-3 py-2 border-b border-border last:border-b-0">
-                  <div className="w-8 h-8 rounded-lg bg-sage-light overflow-hidden flex-shrink-0">
-                    {sub.productImage
-                      ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-sm">🌿</div>}
+              {activeSubs.map(sub => {
+                const daysLeft = sub.pillsRemaining && sub.dailyDoses
+                  ? Math.floor(sub.pillsRemaining / sub.dailyDoses)
+                  : null;
+                return (
+                  <div key={sub.id} className="flex items-center gap-3 py-2 border-b border-border last:border-b-0">
+                    <div className="w-8 h-8 rounded-lg bg-sage-light overflow-hidden flex-shrink-0">
+                      {sub.productImage
+                        ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" />
+                        : <div className="w-full h-full flex items-center justify-center text-sm">🌿</div>}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-semibold text-foreground">{sub.productName}</p>
+                      <p className="text-[10px] text-muted-foreground capitalize">{sub.interval} delivery</p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">Active</span>
+                      {daysLeft !== null && (
+                        <p className={`text-[9px] mt-0.5 font-semibold ${daysLeft <= 7 ? 'text-orange-500' : 'text-muted-foreground'}`}>
+                          ~{daysLeft}d left
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold text-foreground">{sub.productName}</p>
-                    <p className="text-[10px] text-muted-foreground capitalize">{sub.interval} delivery</p>
-                  </div>
-                  <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">Active</span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
