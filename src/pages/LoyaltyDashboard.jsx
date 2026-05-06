@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Star, Flame, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import TierBadges from '@/components/loyalty/TierBadges';
+import ReorderButton from '@/components/loyalty/ReorderButton';
 
 const TIERS = [
   { name: 'Bronze', min: 0, max: 499, color: 'from-amber-600 to-amber-400', bg: 'bg-amber-50', text: 'text-amber-700' },
@@ -15,8 +16,10 @@ export default function LoyaltyDashboard() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
+    base44.auth.me().then(u => setUserId(u?.id)).catch(() => {});
     base44.functions.invoke('getUserLoyaltyStatus', {})
       .then(r => { setStatus(r.data); setLoading(false); })
       .catch(() => setLoading(false));
@@ -63,6 +66,9 @@ export default function LoyaltyDashboard() {
               </div>
             )}
           </div>
+
+          {/* Quick Reorder */}
+          {userId && <ReorderButton userId={userId} />}
 
           {/* Stats Row */}
           <div className="grid grid-cols-3 gap-2">

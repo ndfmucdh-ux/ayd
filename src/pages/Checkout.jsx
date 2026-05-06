@@ -185,10 +185,13 @@ export default function Checkout() {
         {step < 3 && (
           <div className="mt-6 bg-card rounded-2xl p-4 border border-border">
             <h3 className="font-semibold text-sm text-foreground mb-2 flex items-center gap-2"><Package className="w-4 h-4 text-forest" /> Order Summary</h3>
-            {items.slice(0,3).map(i => (
-              <div key={i.id} className="flex justify-between py-1">
-                <span className="text-xs text-muted-foreground truncate flex-1">{i.productName} ×{i.quantity}</span>
-                <span className="text-xs font-medium text-foreground ml-2">${(i.price * i.quantity).toFixed(2)}</span>
+            {items.slice(0,4).map(i => (
+              <div key={i.id} className={`flex justify-between py-1.5 px-2 rounded-lg ${i.isSubscription ? 'bg-forest/5 border border-forest/10' : ''}`}>
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  {i.isSubscription && <span className="text-[9px] font-bold text-forest bg-forest/10 px-1.5 py-0.5 rounded-full flex-shrink-0">SUB</span>}
+                  <span className="text-xs text-muted-foreground truncate">{i.productName} ×{i.quantity}</span>
+                </div>
+                <span className="text-xs font-medium text-foreground ml-2 flex-shrink-0">${(i.price * i.quantity).toFixed(2)}</span>
               </div>
             ))}
             {items.length > 3 && <p className="text-xs text-muted-foreground">+{items.length - 3} more items</p>}

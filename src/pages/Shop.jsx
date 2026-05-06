@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Search, SlidersHorizontal, Grid, List, X } from 'lucide-react';
 import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
+import RecommendedForYou from '@/components/shop/RecommendedForYou';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES = ['All', 'Energy', 'Stress Relief', 'Sleep', 'Immunity', 'Heart Health', 'Prostate', 'Antioxidant', 'General Wellness'];
@@ -23,11 +24,20 @@ export default function Shop() {
   const [viewMode, setViewMode] = useState('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [priceMax, setPriceMax] = useState(100);
+  const [userGoals, setUserGoals] = useState([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('category');
     if (cat) setActiveCategory(cat);
+    // Load user goals for recommendations
+    base44.auth.me().then(user => {
+      if (user) {
+        base44.entities.UserProfile.filter({ userId: user.id }).then(profiles => {
+          if (profiles[0]?.goals) setUserGoals(profiles[0].goals);
+        });
+      }
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -129,6 +139,11 @@ export default function Shop() {
           ))}
         </div>
       </div>
+
+      {/* Recommended for You — only when on All tab and no active search */}
+      {activeCategory === 'All' && !search && userGoals.length > 0 && (
+        <RecommendedForYou goals={userGoals} />
+      )}
 
       {/* Count */}
       <div className="px-4 py-2">
