@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Package, Truck, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
+import OrderStatusTracker from '@/components/orders/OrderStatusTracker';
 
 const STATUS_CONFIG = {
   pending: { icon: Clock, color: 'text-orange-500 bg-orange-50', label: 'Pending' },
@@ -92,6 +93,9 @@ export default function Orders() {
                     <p className="text-xs text-muted-foreground">{new Date(order.created_date).toLocaleDateString()}</p>
                     <p className="font-bold text-forest">${order.total?.toFixed(2)}</p>
                   </div>
+                  {order.status !== 'pending' && order.status !== 'cancelled' && (
+                    <OrderStatusTracker order={order} />
+                  )}
                 </div>
               </Link>
             );

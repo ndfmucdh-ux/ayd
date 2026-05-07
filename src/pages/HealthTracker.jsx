@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
 import MilestoneBadges from '@/components/tracker/MilestoneBadges';
+import GoalProgressWidget from '@/components/tracker/GoalProgressWidget';
 import {
   ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, ReferenceLine
@@ -154,6 +155,13 @@ export default function HealthTracker() {
               <p className="text-[10px] font-bold mt-0.5 text-forest">today</p>
             </div>
           </div>
+
+          {/* Goal Progress */}
+          <GoalProgressWidget
+            profile={profile}
+            activeSubs={activeSubs}
+            todayCheckedCount={todayCheckedCount}
+          />
 
           {/* Milestone Badges */}
           <MilestoneBadges
