@@ -80,7 +80,10 @@ export default function ProductDetail() {
     <div className="bg-background min-h-screen pb-32">
       {/* Back */}
       <div className="px-4 pt-3 pb-2">
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+        <button
+          onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/shop')}
+          className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
+        >
           <ChevronLeft className="w-4 h-4" /><span className="text-sm">Back</span>
         </button>
       </div>

@@ -4,6 +4,7 @@ import { ArrowLeft, Star, Flame, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import TierBadges from '@/components/loyalty/TierBadges';
 import ReorderButton from '@/components/loyalty/ReorderButton';
+import MilestoneRewards from '@/components/loyalty/MilestoneRewards';
 
 const TIERS = [
   { name: 'Bronze', min: 0, max: 499, color: 'from-amber-600 to-amber-400', bg: 'bg-amber-50', text: 'text-amber-700' },
@@ -76,6 +77,9 @@ export default function LoyaltyDashboard() {
             <StatCard icon={Star} label="Tier" value={currentTier.name} color="text-gold bg-yellow-50" />
             <StatCard icon={TrendingUp} label="Earned" value={`${(status?.points || 0).toLocaleString()}`} color="text-forest bg-sage-light" />
           </div>
+
+          {/* Milestone Rewards */}
+          <MilestoneRewards streak={status?.streak || 0} points={status?.points || 0} />
 
           {/* Tier Badges */}
           <TierBadges currentTier={currentTier.name} points={status?.points || 0} />
