@@ -4,6 +4,7 @@ import { ArrowLeft, TrendingUp, Zap, Moon, Activity } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
+import MilestoneBadges from '@/components/tracker/MilestoneBadges';
 import {
   ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, ReferenceLine
@@ -153,6 +154,13 @@ export default function HealthTracker() {
               <p className="text-[10px] font-bold mt-0.5 text-forest">today</p>
             </div>
           </div>
+
+          {/* Milestone Badges */}
+          <MilestoneBadges
+            streak={profile?.streak || 0}
+            todayCheckedCount={todayCheckedCount}
+            totalSubs={activeSubs.length}
+          />
 
           {/* Daily Checklist — drives chart data */}
           <DailySupplementChecklist
