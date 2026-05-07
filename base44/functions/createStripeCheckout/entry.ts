@@ -56,6 +56,17 @@ Deno.serve(async (req) => {
     const sessionParams = {
       mode,
       line_items: lineItems,
+      // Enable Apple Pay, Google Pay, and card payments
+      payment_method_types: mode === 'subscription'
+        ? ['card']  // subscriptions don't support wallets in Stripe
+        : ['card', 'link'],
+      payment_method_options: mode !== 'subscription' ? {
+        card: {
+          request_three_d_secure: 'automatic',
+        }
+      } : undefined,
+      // Apple Pay / Google Pay are enabled automatically via Stripe's Payment Element
+      // when wallet-compatible payment methods are included
       success_url: `${origin}/checkout?stripe=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cart`,
       shipping_address_collection: {

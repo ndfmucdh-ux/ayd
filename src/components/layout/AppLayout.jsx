@@ -7,6 +7,8 @@ import LanguageSelector from './LanguageSelector';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { getTranslation, useLanguage } from '@/lib/i18n';
+import { useScrollRestore } from '@/lib/ScrollContext';
+import { useNavigationType } from 'react-router-dom';
 
 function NavItems(t) {
   return [
@@ -19,11 +21,14 @@ function NavItems(t) {
 
 export default function AppLayout() {
   const location = useLocation();
+  const navType = useNavigationType();
   const { itemCount } = useCart();
   const mainRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const lang = useLanguage();
   const t = getTranslation(lang);
+  const { saveScroll, getScroll } = useScrollRestore();
+  const prevPathnameRef = useRef(null);
 
   useEffect(() => {
     const el = mainRef.current;
@@ -33,11 +38,35 @@ export default function AppLayout() {
     return () => el.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Reset scroll state on page change
+  // Save scroll position before leaving a page
   useEffect(() => {
-    setScrolled(false);
-    if (mainRef.current) mainRef.current.scrollTop = 0;
-  }, [location.pathname]);
+    const el = mainRef.current;
+    if (!el) return;
+    return () => {
+      if (prevPathnameRef.current) {
+        saveScroll(prevPathnameRef.current, el.scrollTop);
+      }
+    };
+  }, [location.pathname, saveScroll]);
+
+  // Restore or reset scroll on page change
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+
+    prevPathnameRef.current = location.pathname;
+
+    if (navType === 'POP') {
+      // Back/forward — restore saved scroll
+      const saved = getScroll(location.pathname);
+      requestAnimationFrame(() => { el.scrollTop = saved; });
+      setScrolled(saved > 40);
+    } else {
+      // Forward navigation — scroll to top
+      el.scrollTop = 0;
+      setScrolled(false);
+    }
+  }, [location.pathname, navType, getScroll]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">

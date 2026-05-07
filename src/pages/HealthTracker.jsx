@@ -6,6 +6,7 @@ import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
 import MilestoneBadges from '@/components/tracker/MilestoneBadges';
 import GoalProgressWidget from '@/components/tracker/GoalProgressWidget';
+import ConsistencyCalendar from '@/components/tracker/ConsistencyCalendar';
 import {
   ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer, ReferenceLine
@@ -168,6 +169,12 @@ export default function HealthTracker() {
             streak={profile?.streak || 0}
             todayCheckedCount={todayCheckedCount}
             totalSubs={activeSubs.length}
+          />
+
+          {/* Monthly Consistency Calendar */}
+          <ConsistencyCalendar
+            subscriptions={subscriptions}
+            streak={profile?.streak || 0}
           />
 
           {/* Daily Checklist — drives chart data */}

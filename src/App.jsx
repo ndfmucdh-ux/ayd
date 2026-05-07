@@ -4,6 +4,7 @@ import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
+import { ScrollProvider } from '@/lib/ScrollContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 // Layout
@@ -73,12 +74,14 @@ const AuthenticatedApp = () => {
 function App() {
   return (
     <AuthProvider>
+      <ScrollProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <AuthenticatedApp />
         </Router>
         <Toaster />
       </QueryClientProvider>
+      </ScrollProvider>
     </AuthProvider>
   );
 }
