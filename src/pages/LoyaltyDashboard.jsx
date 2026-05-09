@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import TierBadges from '@/components/loyalty/TierBadges';
 import ReorderButton from '@/components/loyalty/ReorderButton';
 import MilestoneRewards from '@/components/loyalty/MilestoneRewards';
+import ChallengeSection from '@/components/loyalty/ChallengeSection';
 
 const TIERS = [
   { name: 'Bronze', min: 0, max: 499, color: 'from-amber-600 to-amber-400', bg: 'bg-amber-50', text: 'text-amber-700' },
@@ -16,14 +17,27 @@ const TIERS = [
 export default function LoyaltyDashboard() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState(null);
 
   useEffect(() => {
-    base44.auth.me().then(u => setUserId(u?.id)).catch(() => {});
-    base44.functions.invoke('getUserLoyaltyStatus', {})
-      .then(r => { setStatus(r.data); setLoading(false); })
-      .catch(() => setLoading(false));
+    const load = async () => {
+      try {
+        const u = await base44.auth.me();
+        setUserId(u?.id);
+        const [loyaltyRes, profiles] = await Promise.all([
+          base44.functions.invoke('getUserLoyaltyStatus', {}),
+          base44.entities.UserProfile.filter({ userId: u.id }),
+        ]);
+        setStatus(loyaltyRes.data);
+        setProfile(profiles[0] || null);
+      } catch (e) {
+        console.error(e);
+      }
+      setLoading(false);
+    };
+    load();
   }, []);
 
   const currentTier = TIERS.find(t => t.name === status?.tier) || TIERS[0];
@@ -77,6 +91,12 @@ export default function LoyaltyDashboard() {
             <StatCard icon={Star} label="Tier" value={currentTier.name} color="text-gold bg-yellow-50" />
             <StatCard icon={TrendingUp} label="Earned" value={`${(status?.points || 0).toLocaleString()}`} color="text-forest bg-sage-light" />
           </div>
+
+          {/* 30-Day Challenges */}
+          <ChallengeSection
+            profile={profile}
+            onProfileUpdate={(updated) => setProfile(updated)}
+          />
 
           {/* Milestone Rewards */}
           <MilestoneRewards streak={status?.streak || 0} points={status?.points || 0} />

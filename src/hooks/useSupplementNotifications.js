@@ -1,19 +1,25 @@
 import { useEffect, useRef } from 'react';
 
-const STORAGE_KEY = 'ayd_notif_timer_ids';
 const TODAY = () => new Date().toISOString().split('T')[0];
 
 /**
- * Schedules browser Notification API reminders for each active subscription
- * that hasn't been checked in today. Requests permission on first call.
- * 
- * @param {Array} subscriptions - active Subscription records
- * @param {string|null} reminderTime - "HH:MM" from profile, defaults to "09:00"
+ * Schedules a browser Notification API reminder for unchecked active supplements.
+ * Fires at the user's saved reminderTime (HH:MM). Respects the automationPrefs.pushNotifications flag.
+ *
+ * @param {Array}  subscriptions   - all Subscription records for the user
+ * @param {string} reminderTime    - "HH:MM" from profile.reminderTime, defaults to "09:00"
+ * @param {object} automationPrefs - profile.automationPrefs; reads pushNotifications flag
  */
-export function useSupplementNotifications(subscriptions, reminderTime = '09:00') {
+export function useSupplementNotifications(subscriptions, reminderTime = '09:00', automationPrefs = {}) {
   const timerRef = useRef([]);
 
   useEffect(() => {
+    // Clear any previously scheduled timers
+    timerRef.current.forEach(clearTimeout);
+    timerRef.current = [];
+
+    // Respect user opt-out
+    if (automationPrefs?.pushNotifications === false) return;
     if (!('Notification' in window)) return;
     if (!subscriptions?.length) return;
 
@@ -47,10 +53,7 @@ export function useSupplementNotifications(subscriptions, reminderTime = '09:00'
             tag: 'supplement-reminder',
             renotify: true,
           });
-          n.onclick = () => {
-            window.focus();
-            n.close();
-          };
+          n.onclick = () => { window.focus(); n.close(); };
         }
       }, delay);
 
@@ -60,8 +63,8 @@ export function useSupplementNotifications(subscriptions, reminderTime = '09:00'
     if (Notification.permission === 'granted') {
       scheduleNotification();
     } else if (Notification.permission !== 'denied') {
-      Notification.requestPermission().then(permission => {
-        if (permission === 'granted') scheduleNotification();
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') scheduleNotification();
       });
     }
 
@@ -69,5 +72,5 @@ export function useSupplementNotifications(subscriptions, reminderTime = '09:00'
       timerRef.current.forEach(clearTimeout);
       timerRef.current = [];
     };
-  }, [subscriptions, reminderTime]);
+  }, [subscriptions, reminderTime, automationPrefs?.pushNotifications]);
 }

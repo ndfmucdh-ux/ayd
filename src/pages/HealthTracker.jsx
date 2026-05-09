@@ -84,7 +84,7 @@ export default function HealthTracker() {
     typeof Notification !== 'undefined' ? Notification.permission : 'denied'
   );
 
-  useSupplementNotifications(subscriptions, profile?.reminderTime || '09:00');
+  useSupplementNotifications(subscriptions, profile?.reminderTime || '09:00', profile?.automationPrefs);
 
   useEffect(() => {
     const load = async () => {

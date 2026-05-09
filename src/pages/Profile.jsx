@@ -6,6 +6,9 @@ import { getTranslation, useLanguage } from '@/lib/i18n';
 import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
 import WellnessChart from '@/components/profile/WellnessChart';
 import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
+import AutomationSettings from '@/components/profile/AutomationSettings';
+import { useLowSupplyAutoAdd } from '@/hooks/useLowSupplyAutoAdd';
+import { useCart } from '@/hooks/useCart';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -13,9 +16,14 @@ export default function Profile() {
   const t = getTranslation(lang);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [profileId, setProfileId] = useState(null);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { addItem } = useCart();
+
+  // Auto-add low supply supplements to cart based on user prefs
+  useLowSupplyAutoAdd(subscriptions, profile?.automationPrefs, addItem);
 
   useEffect(() => {
     const load = async () => {
@@ -28,6 +36,7 @@ export default function Profile() {
           base44.entities.Subscription.filter({ userId: u.id })
         ]);
         setProfile(profiles[0] || null);
+        setProfileId(profiles[0]?.id || null);
         setOrders(ords);
         setSubscriptions(subs);
       } catch (e) {
@@ -119,6 +128,15 @@ export default function Profile() {
         <Section title={t.loyalty}>
           <MenuItem icon={Star} label={t.loyaltyDashboard} sub={`${tier} — ${profile?.loyaltyPoints || 0} ${t.pts}`} to="/profile/loyalty" />
         </Section>
+
+        {/* Automation Settings */}
+        {profileId && (
+          <AutomationSettings
+            profile={profile}
+            profileId={profileId}
+            onUpdate={(updatedPrefs) => setProfile(p => ({ ...p, automationPrefs: updatedPrefs }))}
+          />
+        )}
 
         {/* Wellness Chart */}
         <WellnessChart profile={profile} subscriptions={subscriptions} />

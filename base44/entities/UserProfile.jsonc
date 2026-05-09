@@ -92,6 +92,63 @@
     "quizCompleted": {
       "type": "boolean",
       "default": false
+    },
+    "reminderTime": {
+      "type": "string",
+      "description": "HH:MM format for daily supplement reminder"
+    },
+    "automationPrefs": {
+      "type": "object",
+      "description": "User opt-in preferences for automated features",
+      "properties": {
+        "pushNotifications": {
+          "type": "boolean",
+          "default": true
+        },
+        "autoAddLowSupply": {
+          "type": "boolean",
+          "default": true
+        },
+        "weeklyReport": {
+          "type": "boolean",
+          "default": true
+        },
+        "renewalReminders": {
+          "type": "boolean",
+          "default": true
+        },
+        "reviewRequests": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "activeChallenges": {
+      "type": "array",
+      "description": "30-day consistency challenges the user has joined",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "bonusPoints": {
+            "type": "number"
+          },
+          "daysCompleted": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        }
+      }
     }
   },
   "required": [],
