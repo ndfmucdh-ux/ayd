@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, Grid, List, X } from 'lucide-react';
 import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import RecommendedForYou from '@/components/shop/RecommendedForYou';
+import CustomBundles from '@/components/shop/CustomBundles';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CATEGORIES = ['All', 'Energy', 'Stress Relief', 'Sleep', 'Immunity', 'Heart Health', 'Prostate', 'Antioxidant', 'General Wellness'];
@@ -143,6 +144,11 @@ export default function Shop() {
       {/* Recommended for You — only when on All tab and no active search */}
       {activeCategory === 'All' && !search && userGoals.length > 0 && (
         <RecommendedForYou goals={userGoals} />
+      )}
+
+      {/* Custom Bundles — goal-based product combinations */}
+      {activeCategory === 'All' && !search && (
+        <CustomBundles goals={userGoals} />
       )}
 
       {/* Count */}

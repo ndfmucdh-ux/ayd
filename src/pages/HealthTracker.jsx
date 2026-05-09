@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSupplementNotifications } from '@/hooks/useSupplementNotifications';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, TrendingUp, Zap, Moon, Activity } from 'lucide-react';
+import { ArrowLeft, TrendingUp, Zap, Moon, Activity, Download, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getTranslation, useLanguage } from '@/lib/i18n';
 import DailySupplementChecklist from '@/components/tracker/DailySupplementChecklist';
@@ -78,6 +79,12 @@ export default function HealthTracker() {
   const [loading, setLoading] = useState(true);
   const [todayCheckedCount, setTodayCheckedCount] = useState(0);
   const [activeView, setActiveView] = useState('Combined');
+  const [generatingPDF, setGeneratingPDF] = useState(false);
+  const [notifPermission, setNotifPermission] = useState(
+    typeof Notification !== 'undefined' ? Notification.permission : 'denied'
+  );
+
+  useSupplementNotifications(subscriptions, profile?.reminderTime || '09:00');
 
   useEffect(() => {
     const load = async () => {
@@ -96,6 +103,25 @@ export default function HealthTracker() {
     };
     load();
   }, []);
+
+  const handleDownloadReport = async () => {
+    setGeneratingPDF(true);
+    try {
+      const res = await base44.functions.invoke('generateHealthReport', {});
+      // res.data is arraybuffer via axios — create blob
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AYD-Health-Report-${new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).replace(' ', '-')}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      console.error(e);
+      alert('Could not generate report. Please try again.');
+    }
+    setGeneratingPDF(false);
+  };
 
   const handleCheckInChange = useCallback((subId, isChecked) => {
     setTodayCheckedCount(prev => isChecked ? prev + 1 : Math.max(0, prev - 1));
@@ -121,10 +147,20 @@ export default function HealthTracker() {
         <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-secondary">
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <div>
+        <div className="flex-1">
           <h1 className="font-bold text-xl text-foreground">{t.healthTrackerTitle}</h1>
           <p className="text-xs text-muted-foreground">30-day daily trend</p>
         </div>
+        <button
+          onClick={handleDownloadReport}
+          disabled={generatingPDF}
+          className="flex items-center gap-1.5 bg-forest text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-60"
+        >
+          {generatingPDF
+            ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            : <Download className="w-3.5 h-3.5" />}
+          {generatingPDF ? 'Generating…' : 'PDF Report'}
+        </button>
       </div>
 
       {loading ? (
@@ -156,6 +192,29 @@ export default function HealthTracker() {
               <p className="text-[10px] font-bold mt-0.5 text-forest">today</p>
             </div>
           </div>
+
+          {/* Push Notification Enable Banner */}
+          {notifPermission !== 'granted' && notifPermission !== 'denied' && (
+            <div className="bg-forest/5 border border-forest/20 rounded-2xl p-3 flex items-center gap-3">
+              <span className="text-xl">🔔</span>
+              <div className="flex-1">
+                <p className="text-xs font-bold text-forest">Enable daily reminders</p>
+                <p className="text-[10px] text-muted-foreground">Get notified when it's time to take your supplements</p>
+              </div>
+              <button
+                onClick={() => Notification.requestPermission().then(p => setNotifPermission(p))}
+                className="bg-forest text-white text-[10px] font-bold px-3 py-1.5 rounded-xl flex-shrink-0"
+              >
+                Enable
+              </button>
+            </div>
+          )}
+          {notifPermission === 'granted' && (
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-3 flex items-center gap-2">
+              <span className="text-base">✅</span>
+              <p className="text-xs font-semibold text-green-700">Daily supplement reminders are active at {profile?.reminderTime || '9:00 AM'}</p>
+            </div>
+          )}
 
           {/* Goal Progress */}
           <GoalProgressWidget
