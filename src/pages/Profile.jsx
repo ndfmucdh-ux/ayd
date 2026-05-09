@@ -41,7 +41,7 @@ export default function Profile() {
         setOrders(ords);
         setSubscriptions(subs);
       } catch (e) {
-        navigate('/');
+        base44.auth.redirectToLogin('/profile');
       }
       setLoading(false);
     };
