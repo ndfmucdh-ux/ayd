@@ -7,6 +7,7 @@ import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import HarmonyStackSection from '@/components/home/HarmonyStackSection';
 import LoyaltyStreakWidget from '@/components/home/LoyaltyStreakWidget';
+import PersonalizedHealthFeed from '@/components/home/PersonalizedHealthFeed';
 
 
 const BANNERS = [
@@ -208,6 +209,11 @@ export default function Home() {
             </motion.div>
           </Link>
         </div>
+      )}
+
+      {/* Personalized Health Feed */}
+      {profile?.goals?.length > 0 && (
+        <PersonalizedHealthFeed goals={profile.goals} />
       )}
 
       {/* Featured Products */}

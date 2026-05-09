@@ -7,6 +7,7 @@ import LoyaltyProgressBar from '@/components/profile/LoyaltyProgressBar';
 import WellnessChart from '@/components/profile/WellnessChart';
 import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
 import AutomationSettings from '@/components/profile/AutomationSettings';
+import ConsistencyStreakWidget from '@/components/profile/ConsistencyStreakWidget';
 import { useLowSupplyAutoAdd } from '@/hooks/useLowSupplyAutoAdd';
 import { useCart } from '@/hooks/useCart';
 
@@ -102,8 +103,13 @@ export default function Profile() {
         ))}
       </div>
 
+      {/* Consistency Streak + Points Widget */}
+      <div className="px-4 mt-3">
+        <ConsistencyStreakWidget profile={profile} />
+      </div>
+
       {/* Wellness Summary */}
-      <div className="px-4 mt-4">
+      <div className="px-4 mt-3">
         <WellnessDashboardWidget profile={profile} subscriptions={subscriptions} />
       </div>
 
