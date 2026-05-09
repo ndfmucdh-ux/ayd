@@ -8,6 +8,9 @@ import WellnessChart from '@/components/profile/WellnessChart';
 import WellnessDashboardWidget from '@/components/home/WellnessDashboardWidget';
 import AutomationSettings from '@/components/profile/AutomationSettings';
 import ConsistencyStreakWidget from '@/components/profile/ConsistencyStreakWidget';
+import GoalRings from '@/components/profile/GoalRings';
+import HealthBadges from '@/components/profile/HealthBadges';
+import SubscriptionEmblems from '@/components/profile/SubscriptionEmblems';
 import { useLowSupplyAutoAdd } from '@/hooks/useLowSupplyAutoAdd';
 import { useCart } from '@/hooks/useCart';
 
@@ -106,6 +109,21 @@ export default function Profile() {
       {/* Consistency Streak + Points Widget */}
       <div className="px-4 mt-3">
         <ConsistencyStreakWidget profile={profile} />
+      </div>
+
+      {/* Activity Rings */}
+      <div className="px-4 mt-3">
+        <GoalRings profile={profile} subscriptions={subscriptions} />
+      </div>
+
+      {/* Achievement Badges */}
+      <div className="px-4 mt-3">
+        <HealthBadges profile={profile} subscriptions={subscriptions} />
+      </div>
+
+      {/* Subscription Emblems */}
+      <div className="px-4 mt-3">
+        <SubscriptionEmblems subscriptions={subscriptions} />
       </div>
 
       {/* Wellness Summary */}
