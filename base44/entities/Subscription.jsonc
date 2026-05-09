@@ -81,7 +81,9 @@
       "data.userId": "{{user.id}}"
     },
     "delete": {
-      "data.userId": "{{user.id}}"
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }
