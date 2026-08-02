@@ -1,0 +1,27 @@
+{
+  "name": "AYD Health — Natural Supplements",
+  "short_name": "AYD Health",
+  "description": "Your AI-powered wellness companion. Personalized, science-backed natural supplements delivered with premium care.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F0",
+  "theme_color": "#0A3D33",
+  "apple-mobile-web-app-capable": true,
+  "apple-mobile-web-app-status-bar-style": "black-translucent",
+  "icons": [
+    {
+      "src": "https://media.base44.com/images/public/69f847987f81cbbdb38ba23b/12c72bc6c_IMG_1879.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.base44.com/images/public/69f847987f81cbbdb38ba23b/12c72bc6c_IMG_1879.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

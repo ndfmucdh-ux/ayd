@@ -73,7 +73,7 @@ export default function AppLayout() {
       {/* Dynamic green hero header */}
       <motion.header
         animate={{
-          paddingTop: scrolled ? 10 : 20,
+          paddingTop: scrolled ? 'calc(env(safe-area-inset-top) + 10px)' : 'calc(env(safe-area-inset-top) + 20px)',
           paddingBottom: scrolled ? 10 : 20,
         }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
@@ -151,8 +151,8 @@ export default function AppLayout() {
       </main>
 
       {/* Bottom navigation */}
-      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-50 bg-white/90 backdrop-blur-xl border-t border-border/40">
-        <div className="flex items-center justify-around px-2 py-2">
+      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-50 bg-white/90 backdrop-blur-xl border-t border-border/40 pb-safe">
+        <div className="flex items-center justify-around px-2 pt-2 pb-2">
           {NavItems(t).map(({ path, icon: Icon, label }) => {
             const active = path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
             return (
@@ -160,7 +160,7 @@ export default function AppLayout() {
                 key={path}
                 to={path}
                 className={cn(
-                  'flex flex-col items-center gap-0.5 px-4 py-2 rounded-2xl transition-colors duration-200',
+                  'flex flex-col items-center justify-center gap-0.5 px-4 py-2 rounded-2xl transition-colors duration-200 min-h-touch',
                   active ? 'text-forest' : 'text-muted-foreground'
                 )}
               >

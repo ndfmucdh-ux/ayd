@@ -6,6 +6,8 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { ScrollProvider } from '@/lib/ScrollContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import { useNativeGestures } from '@/hooks/useNativeGestures';
+import RouteTransitionProvider from '@/components/layout/RouteTransitionProvider';
 
 // Layout
 import AppLayout from '@/components/layout/AppLayout';
@@ -27,6 +29,7 @@ import HealthTracker from '@/pages/HealthTracker';
 import ScanLog from '@/pages/ScanLog';
 
 const AuthenticatedApp = () => {
+  useNativeGestures();
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
@@ -48,6 +51,7 @@ const AuthenticatedApp = () => {
   }
 
   return (
+    <RouteTransitionProvider>
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
@@ -68,6 +72,7 @@ const AuthenticatedApp = () => {
       <Route path="/checkout" element={<Checkout />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </RouteTransitionProvider>
   );
 };
 
