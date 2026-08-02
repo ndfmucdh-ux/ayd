@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, SlidersHorizontal, Grid, List, X } from 'lucide-react';
+import { Search, SlidersHorizontal, Grid, List, X, Zap, Gift } from 'lucide-react';
 import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import RecommendedForYou from '@/components/shop/RecommendedForYou';
@@ -105,13 +105,14 @@ export default function Shop() {
       {/* Tab bar */}
       <div className="px-4 pt-3 flex gap-1.5">
         {[
-          { id: 'browse', label: 'Browse' },
-          { id: 'refill', label: '⚡ Smart Refill' },
-          { id: 'bundles', label: '🎁 Build Bundle' },
+          { id: 'browse', label: 'Browse', icon: null },
+          { id: 'refill', label: 'Smart Refill', icon: Zap },
+          { id: 'bundles', label: 'Build Bundle', icon: Gift },
         ].map(tab => (
           <button key={tab.id} onClick={() => setShopTab(tab.id)}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${shopTab === tab.id ? 'bg-forest text-white shadow-sm' : 'bg-card border border-border text-muted-foreground'}`}
+            className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition-all ${shopTab === tab.id ? 'bg-forest text-white shadow-sm' : 'bg-card border border-border text-muted-foreground'}`}
           >
+            {tab.icon && <tab.icon className="w-4 h-4" strokeWidth={1.8} />}
             {tab.label}
           </button>
         ))}
@@ -246,7 +247,7 @@ export default function Shop() {
             )}
 
             {/* Category tabs */}
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none pr-4 scroll-touch">
               {CATEGORIES.map(cat => (
                 <button key={cat} onClick={() => setActiveCategory(cat)}
                   className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${

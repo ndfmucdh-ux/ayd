@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe } from 'lucide-react';
+import { Globe, Check } from 'lucide-react';
 import { LANGUAGES, useLanguage, setLanguage } from '@/lib/i18n';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -12,11 +12,10 @@ export default function LanguageSelector() {
     <div className="relative">
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1 p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+        className="flex items-center gap-1 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
         aria-label="Select language"
       >
-        <span className="text-sm">{currentLang.flag}</span>
-        <Globe className="w-3.5 h-3.5 text-white/70" />
+        <Globe className="w-4 h-4 text-white/80" strokeWidth={1.8} />
       </button>
 
       <AnimatePresence>
@@ -40,7 +39,7 @@ export default function LanguageSelector() {
                 >
                   <span>{lang.flag}</span>
                   <span>{lang.label}</span>
-                  {current === lang.code && <span className="ml-auto text-forest text-xs">✓</span>}
+                  {current === lang.code && <Check className="ml-auto w-3.5 h-3.5 text-forest" strokeWidth={3} />}
                 </button>
               ))}
             </motion.div>

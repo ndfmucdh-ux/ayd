@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2, AlertTriangle, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Pause, Play, X, Clock, Loader2, AlertTriangle, CheckCircle2, Circle, Leaf, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FrequencySelector from '@/components/subscriptions/FrequencySelector';
 import DailyCheckIn from '@/components/subscriptions/DailyCheckIn';
@@ -116,7 +116,7 @@ export default function Subscriptions() {
 
             <div className="flex items-start gap-3 mb-3">
               <div className="w-12 h-12 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
-                {sub.productImage ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl">🌿</div>}
+                {sub.productImage ? <img src={sub.productImage} alt={sub.productName} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Leaf className="w-6 h-6 text-forest/40" /></div>}
               </div>
               <div className="flex-1">
                 <h3 className="font-semibold text-sm text-foreground">{sub.productName}</h3>
@@ -142,7 +142,7 @@ export default function Subscriptions() {
                         ? <CheckCircle2 className="w-3 h-3" />
                         : <Circle className="w-3 h-3" />
                     }
-                    {dailyChecked[sub.id] ? 'Taken ✓' : 'Take today'}
+                    {dailyChecked[sub.id] ? <span className="flex items-center gap-1">Taken <Check className="w-3 h-3" strokeWidth={3} /></span> : 'Take today'}
                   </button>
                 )}
               </div>

@@ -158,8 +158,9 @@
 /* Spring press feedback for every tappable element (app-wide) */
 button:active:not(:disabled),
 a:active,
-[role="button"]:active {
-  transform: scale(0.97);
+[role="button"]:active,
+[data-pressable]:active {
+  transform: scale(0.95);
   transition: transform 0.12s cubic-bezier(0.32, 0.72, 0, 1);
 }
 

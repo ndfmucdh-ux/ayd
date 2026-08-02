@@ -173,7 +173,7 @@ export default function Home() {
 
       {/* Quick Categories */}
       <div className="px-4 mt-5">
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none pr-4 scroll-touch">
           {['Energy', 'Sleep', 'Immunity', 'Stress', 'Heart', 'Prostate'].map(cat => (
             <Link key={cat} to={`/shop?category=${cat}`}
               className="flex-shrink-0 px-3 py-1.5 rounded-full bg-sage-light text-forest text-xs font-semibold border border-border hover:bg-forest hover:text-white transition-colors"

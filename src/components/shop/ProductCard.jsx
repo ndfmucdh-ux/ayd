@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Plus, Heart, RefreshCw } from 'lucide-react';
+import { Star, Plus, Heart, RefreshCw, Leaf, Check } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -38,7 +38,7 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
       <Link to={`/product/${product.id}`} className="block">
         <div className="bg-card rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300">
           {/* Image */}
-          <div className="relative bg-sage-light aspect-square overflow-hidden">
+          <div className="relative bg-sage-light aspect-square overflow-hidden rounded-xl">
             {product.imageURL ? (
               <img
                 src={product.imageURL}
@@ -48,12 +48,12 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <div className="w-16 h-16 rounded-full bg-forest/10 flex items-center justify-center">
-                  <span className="text-2xl">🌿</span>
+                  <Leaf className="w-7 h-7 text-forest/40" />
                 </div>
               </div>
             )}
-            {/* Badges */}
-            <div className="absolute top-2 left-2 flex flex-col gap-1">
+            {/* Badges — inset safely inside rounded corners */}
+            <div className="absolute top-3 left-3 flex flex-col gap-1">
               {product.isBestSeller && (
                 <span className="text-[10px] font-bold bg-gold text-white px-2 py-0.5 rounded-full">Best Seller</span>
               )}
@@ -61,7 +61,9 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
                 <span className="text-[10px] font-bold bg-forest text-white px-2 py-0.5 rounded-full">New</span>
               )}
               {product.labTested && (
-                <span className="text-[10px] font-semibold bg-white/90 text-forest px-2 py-0.5 rounded-full">✓ Lab Tested</span>
+                <span className="text-[10px] font-semibold bg-white/90 text-forest px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                  <Check className="w-2.5 h-2.5" strokeWidth={3} /> Lab Tested
+                </span>
               )}
             </div>
             {/* Wishlist */}
@@ -115,7 +117,7 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
                   added ? 'bg-green-500 text-white scale-110' : 'bg-forest text-white hover:bg-forest-light active:scale-95'
                 )}
               >
-                {added ? '✓' : adding ? '…' : <Plus className="w-4 h-4" />}
+                {added ? <Check className="w-4 h-4" strokeWidth={3} /> : adding ? '…' : <Plus className="w-4 h-4" />}
               </button>
             </div>
           </div>
