@@ -175,6 +175,12 @@ a:active,
     animation: none;
   }
 
+  /* Cream backdrop behind the transition so no white ever shows through */
+  ::view-transition-group(root) {
+    background-color: hsl(var(--background));
+  }
+
+  /* Slides stay fully opaque — no crossfade = no white flicker */
   ::view-transition-old(root) {
     animation: vt-out 0.35s cubic-bezier(0.32, 0.72, 0, 1) forwards;
   }
@@ -191,20 +197,20 @@ a:active,
   }
 
   @keyframes vt-out {
-    from { transform: translateX(0); opacity: 1; }
-    to   { transform: translateX(-30%); opacity: 0.4; }
+    from { transform: translateX(0); }
+    to   { transform: translateX(-30%); }
   }
   @keyframes vt-in {
-    from { transform: translateX(100%); opacity: 0.6; }
-    to   { transform: translateX(0); opacity: 1; }
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
   }
   @keyframes vt-in-rev {
-    from { transform: translateX(-30%); opacity: 0.4; }
-    to   { transform: translateX(0); opacity: 1; }
+    from { transform: translateX(-30%); }
+    to   { transform: translateX(0); }
   }
   @keyframes vt-out-rev {
-    from { transform: translateX(0); opacity: 1; }
-    to   { transform: translateX(100%); opacity: 0.6; }
+    from { transform: translateX(0); }
+    to   { transform: translateX(100%); }
   }
 }
 

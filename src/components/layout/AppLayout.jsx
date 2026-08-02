@@ -159,6 +159,12 @@ export default function AppLayout() {
               <Link
                 key={path}
                 to={path}
+                onClick={() => {
+                  // Re-tap on the active tab: never re-navigate, just scroll to top.
+                  if (active && mainRef.current) {
+                    mainRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
                 className={cn(
                   'flex flex-col items-center justify-center gap-0.5 px-4 py-2 rounded-2xl transition-colors duration-200 min-h-touch',
                   active ? 'text-forest' : 'text-muted-foreground'

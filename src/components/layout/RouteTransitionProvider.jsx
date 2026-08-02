@@ -32,6 +32,13 @@ export default function RouteTransitionProvider({ children }) {
       if (href.startsWith('http://') || href.startsWith('https://') ||
           href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('#')) return;
 
+      // Re-tap guard: navigating to the exact same path+search reloads the page.
+      // Prevent it entirely so the active tab never remounts/re-fetches.
+      if (href === location.pathname + location.search) {
+        e.preventDefault();
+        return;
+      }
+
       const supportsVT = typeof document !== 'undefined' && 'startViewTransition' in document;
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (!supportsVT || reduced) return; // let React Router handle normally

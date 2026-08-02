@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ShoppingCart, Plus, Minus, Layers, Tag, Loader2, CheckCircle2, X } from 'lucide-react';
+import { ShoppingCart, Plus, Minus, Layers, Tag, Loader2, CheckCircle2, X, Leaf, PackageOpen } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -77,6 +77,12 @@ export default function BundleCreator() {
         <div className="grid grid-cols-2 gap-2">
           {[1,2,3,4].map(i => <div key={i} className="shimmer h-20 rounded-xl" />)}
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="bg-card border border-border rounded-2xl p-5 text-center">
+          <PackageOpen className="w-7 h-7 text-forest/40 mx-auto mb-2" />
+          <p className="text-sm font-semibold text-foreground mb-1">No products found</p>
+          <p className="text-xs text-muted-foreground">Try a different search.</p>
+        </div>
       ) : (
         <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-0.5">
           {filtered.map(product => {
@@ -92,7 +98,7 @@ export default function BundleCreator() {
                 <div className="w-9 h-9 rounded-lg bg-sage-light overflow-hidden flex-shrink-0">
                   {product.imageURL
                     ? <img src={product.imageURL} alt={product.name} className="w-full h-full object-cover" />
-                    : <div className="w-full h-full flex items-center justify-center text-sm">🌿</div>}
+                    : <div className="w-full h-full flex items-center justify-center"><Leaf className="w-4 h-4 text-forest/40" /></div>}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] font-semibold text-foreground line-clamp-2 leading-snug">{product.name}</p>

@@ -11,6 +11,7 @@ import RouteTransitionProvider from '@/components/layout/RouteTransitionProvider
 
 // Layout
 import AppLayout from '@/components/layout/AppLayout';
+import RequireAuth from '@/components/RequireAuth';
 
 // Pages
 import Home from '@/pages/Home';
@@ -58,14 +59,14 @@ const AuthenticatedApp = () => {
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/learn" element={<Learn />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/profile/quiz" element={<HealthQuiz />} />
-        <Route path="/profile/loyalty" element={<LoyaltyDashboard />} />
-        <Route path="/profile/subscriptions" element={<Subscriptions />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/scanner" element={<BarcodeScanner />} />
-        <Route path="/scan-log" element={<ScanLog />} />
-        <Route path="/health-tracker" element={<HealthTracker />} />
+        <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="/profile/quiz" element={<RequireAuth><HealthQuiz /></RequireAuth>} />
+        <Route path="/profile/loyalty" element={<RequireAuth><LoyaltyDashboard /></RequireAuth>} />
+        <Route path="/profile/subscriptions" element={<RequireAuth><Subscriptions /></RequireAuth>} />
+        <Route path="/orders" element={<RequireAuth><Orders /></RequireAuth>} />
+        <Route path="/scanner" element={<RequireAuth><BarcodeScanner /></RequireAuth>} />
+        <Route path="/scan-log" element={<RequireAuth><ScanLog /></RequireAuth>} />
+        <Route path="/health-tracker" element={<RequireAuth><HealthTracker /></RequireAuth>} />
       </Route>
       {/* Full-screen pages (no nav) */}
       <Route path="/cart" element={<Cart />} />
