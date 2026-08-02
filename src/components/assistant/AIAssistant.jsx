@@ -104,44 +104,43 @@ export default function AIAssistant() {
       </button>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="h-[82vh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col">
-          {/* Header */}
-          <SheetHeader className="px-4 pt-4 pb-2 border-b border-border bg-forest text-left rounded-t-3xl">
+        <SheetContent side="bottom" className="h-[62vh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col">
+          {/* Compact header with inline disclaimer */}
+          <SheetHeader className="px-4 pt-3 pb-2.5 border-b border-white/10 bg-forest text-left rounded-t-3xl">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-gold" />
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0">
+                  <Sparkles className="w-3.5 h-3.5 text-gold" />
                 </div>
-                <SheetTitle className="text-white text-base font-bold">{t.assistantTitle}</SheetTitle>
+                <SheetTitle className="text-white text-sm font-bold truncate">{t.assistantTitle}</SheetTitle>
               </div>
-              <button onClick={() => setOpen(false)} className="p-2 rounded-xl bg-white/10">
-                <X className="w-4 h-4 text-white" />
+              <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg bg-white/10 flex-shrink-0">
+                <X className="w-3.5 h-3.5 text-white" />
               </button>
             </div>
-            {/* Persistent disclaimer under header */}
-            <p className="text-[10px] leading-relaxed text-white/70 mt-2 pr-6">{t.assistantDisclaimer}</p>
+            <p className="text-[9px] leading-snug text-white/60 mt-1.5 pr-4 line-clamp-2">{t.assistantDisclaimer}</p>
           </SheetHeader>
 
           {/* Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-background scroll-touch">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2 bg-background scroll-touch">
             {messages.map((m, i) => (
-              <div key={i} className="space-y-2">
+              <div key={i} className="space-y-1.5">
                 <div className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
+                  <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-[13px] whitespace-pre-wrap leading-snug ${
                     m.role === 'user' ? 'bg-forest text-white rounded-br-md' : 'bg-card border border-border text-foreground rounded-bl-md'
                   }`}>
                     {m.content}
                   </div>
                 </div>
                 {m.role === 'assistant' && m.products?.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide px-1">{t.suggestedTitle}</p>
-                    {m.products.map(pid => {
-                      const p = productCache[pid];
-                      if (!p) return null;
-                      const name = localizedField(p, 'name', lang);
-                      return (
-                        <div key={pid} className="bg-card border border-border rounded-2xl p-2.5 flex items-center gap-3 shadow-card">
+                  <div className="space-y-1.5">
+                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wide px-1">{t.suggestedTitle}</p>
+                  {m.products.map(pid => {
+                    const p = productCache[pid];
+                    if (!p) return null;
+                    const name = localizedField(p, 'name', lang);
+                    return (
+                      <div key={pid} className="bg-card border border-border rounded-xl p-2 flex items-center gap-2.5 shadow-card">
                           <Link to={`/product/${p.id}`} onClick={() => setOpen(false)} className="w-12 h-12 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
                             {p.imageURL ? <img src={p.imageURL} alt={name} className="w-full h-full object-cover" /> : <div className="w-full h-full" />}
                           </Link>
@@ -178,26 +177,26 @@ export default function AIAssistant() {
           </div>
 
           {/* Input */}
-          <div className="px-3 pt-2 pb-safe border-t border-border bg-background">
-            {messages.length > 1 && (
-              <button onClick={clearChat} className="text-[10px] text-muted-foreground underline mb-1">{lang === 'en' ? 'Clear chat' : 'Limpiar chat'}</button>
-            )}
-            <div className="flex gap-2 items-end pb-2">
+          <div className="px-3 pt-1.5 pb-safe border-t border-border bg-background">
+            <div className="flex gap-2 items-center pb-2">
+              {messages.length > 1 && (
+                <button onClick={clearChat} className="text-[10px] text-muted-foreground hover:text-forest underline flex-shrink-0">{lang === 'en' ? 'Limpiar' : 'Limpiar'}</button>
+              )}
               <textarea
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 rows={1}
                 placeholder={t.assistantPlaceholder}
-                className="flex-1 resize-none max-h-28 px-3 py-2.5 bg-card border border-border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-forest/30"
+                className="flex-1 resize-none max-h-24 px-3 py-2 bg-card border border-border rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-forest/30"
               />
               <button
                 onClick={send}
                 disabled={loading || !input.trim()}
-                className="w-11 h-11 rounded-2xl bg-forest text-white flex items-center justify-center disabled:opacity-50 flex-shrink-0"
+                className="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center disabled:opacity-50 flex-shrink-0"
                 aria-label={t.assistantSend}
               >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
