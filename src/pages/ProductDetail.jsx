@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import { Star, ChevronLeft, RefreshCw, ShoppingCart, Heart, CheckCircle, Minus, Plus, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { Star, ChevronLeft, RefreshCw, ShoppingCart, Heart, CheckCircle, Minus, Plus, AlertCircle, Leaf, Sparkles, Check } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProductCard from '@/components/shop/ProductCard';
-
-const FDA_DISCLAIMER = "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.";
+import { useT, useLanguage, localizedField, categoryLabel, fmt } from '@/lib/i18n';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const t = useT();
+  const lang = useLanguage();
   const { addItem } = useCart();
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -22,7 +23,6 @@ export default function ProductDetail() {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [activeTab, setActiveTab] = useState('benefits');
-  const [expandedSection, setExpandedSection] = useState(null);
   const [imgIdx, setImgIdx] = useState(0);
 
   useEffect(() => {
@@ -68,13 +68,20 @@ export default function ProductDetail() {
 
   if (!product) return (
     <div className="p-8 text-center">
-      <p className="text-muted-foreground">Product not found</p>
-      <Link to="/shop" className="text-forest font-semibold mt-2 block">← Back to Shop</Link>
+      <p className="text-muted-foreground">{t.pdNotFound}</p>
+      <Link to="/shop" className="text-forest font-semibold mt-2 block">← {t.pdBack}</Link>
     </div>
   );
 
+  const name = localizedField(product, 'name', lang);
   const price = isSubscription ? product.price * 0.85 : (product.salePrice || product.price);
   const allImages = product.images?.length > 0 ? product.images : [product.imageURL].filter(Boolean);
+
+  const TAB_LABELS = {
+    benefits: t.pdTabBenefits,
+    ingredients: t.pdTabIngredients,
+    reviews: t.pdTabReviews,
+  };
 
   return (
     <div className="bg-background min-h-screen pb-32">
@@ -84,17 +91,17 @@ export default function ProductDetail() {
           onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/shop')}
           className="flex items-center gap-1 text-muted-foreground hover:text-foreground"
         >
-          <ChevronLeft className="w-4 h-4" /><span className="text-sm">Back</span>
+          <ChevronLeft className="w-4 h-4" /><span className="text-sm">{t.pdBack}</span>
         </button>
       </div>
 
       {/* Image */}
       <div className="mx-4 rounded-3xl bg-sage-light overflow-hidden aspect-square relative">
         {allImages[imgIdx] ? (
-          <img src={allImages[imgIdx]} alt={product.name} className="w-full h-full object-cover" />
+          <img src={allImages[imgIdx]} alt={name} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-6xl">🌿</span>
+            <Leaf className="w-16 h-16 text-forest/30" />
           </div>
         )}
         {allImages.length > 1 && (
@@ -108,15 +115,15 @@ export default function ProductDetail() {
         )}
         {product.labTested && (
           <div className="absolute top-3 right-3 flex items-center gap-1 bg-forest text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
-            <CheckCircle className="w-3 h-3" /> Lab Tested
+            <CheckCircle className="w-3 h-3" /> {t.pdLabTested}
           </div>
         )}
       </div>
 
       {/* Info */}
       <div className="px-4 mt-4">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{product.category}</p>
-        <h1 className="font-bold text-foreground text-2xl mt-0.5">{product.name}</h1>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">{categoryLabel(lang, product.category)}</p>
+        <h1 className="font-bold text-foreground text-2xl mt-0.5">{name}</h1>
 
         {/* Rating */}
         <div className="flex items-center gap-2 mt-1.5">
@@ -126,13 +133,21 @@ export default function ProductDetail() {
             ))}
           </div>
           <span className="text-sm font-semibold text-foreground">{product.rating?.toFixed(1) || '0.0'}</span>
-          <span className="text-xs text-muted-foreground">({reviews.length} reviews)</span>
+          <span className="text-xs text-muted-foreground">{fmt(t.pdReviewsCount, { n: reviews.length })}</span>
         </div>
 
         {/* Badges */}
         <div className="flex flex-wrap gap-1.5 mt-2.5">
-          {product.isBestSeller && <span className="text-xs bg-gold/10 text-gold font-semibold px-2.5 py-0.5 rounded-full border border-gold/20">⭐ Best Seller</span>}
-          {product.isNew && <span className="text-xs bg-forest/10 text-forest font-semibold px-2.5 py-0.5 rounded-full border border-forest/20">✦ New</span>}
+          {product.isBestSeller && (
+            <span className="flex items-center gap-1 text-xs bg-gold/10 text-gold font-semibold px-2.5 py-0.5 rounded-full border border-gold/20">
+              <Star className="w-3 h-3 fill-current" /> {t.pdBestSeller}
+            </span>
+          )}
+          {product.isNew && (
+            <span className="flex items-center gap-1 text-xs bg-forest/10 text-forest font-semibold px-2.5 py-0.5 rounded-full border border-forest/20">
+              <Sparkles className="w-3 h-3" /> {t.pdNew}
+            </span>
+          )}
           {product.benefits?.slice(0, 2).map(b => (
             <span key={b} className="text-xs bg-secondary text-secondary-foreground px-2.5 py-0.5 rounded-full">{b}</span>
           ))}
@@ -140,7 +155,7 @@ export default function ProductDetail() {
 
         {/* Short description */}
         {product.shortDescription && (
-          <p className="text-muted-foreground text-sm mt-3 leading-relaxed">{product.shortDescription}</p>
+          <p className="text-muted-foreground text-sm mt-3 leading-relaxed">{localizedField(product, 'shortDescription', lang)}</p>
         )}
 
         {/* Subscription toggle */}
@@ -149,18 +164,18 @@ export default function ProductDetail() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <RefreshCw className="w-4 h-4 text-forest" />
-                <span className="font-semibold text-forest text-sm">Subscribe & Save 15%</span>
+                <span className="font-semibold text-forest text-sm">{t.pdSubscribeSave}</span>
               </div>
               <button
                 onClick={() => setIsSubscription(!isSubscription)}
-                className={cn('w-10 h-5.5 rounded-full transition-all duration-200 relative', isSubscription ? 'bg-forest' : 'bg-border')}
+                className={cn('w-10 rounded-full transition-all duration-200 relative', isSubscription ? 'bg-forest' : 'bg-border')}
                 style={{ height: 22 }}
               >
                 <div className={cn('absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200', isSubscription ? 'left-5' : 'left-0.5')} />
               </button>
             </div>
             {isSubscription && (
-              <p className="text-xs text-forest/70">Delivered monthly. Cancel or pause anytime.</p>
+              <p className="text-xs text-forest/70">{t.pdSubscribeNote}</p>
             )}
           </div>
         )}
@@ -191,16 +206,16 @@ export default function ProductDetail() {
             added ? 'bg-green-500 text-white' : 'bg-forest text-white hover:bg-forest-light active:scale-98 shadow-forest'
           )}
         >
-          {added ? '✓ Added to Cart!' : adding ? 'Adding…' : <><ShoppingCart className="w-4 h-4" /> Add to Cart</>}
+          {added ? <><Check className="w-4 h-4" strokeWidth={3} /> {t.pdAdded}</> : adding ? t.pdAdding : <><ShoppingCart className="w-4 h-4" /> {t.pdAddToCart}</>}
         </button>
 
         {/* Tabs */}
         <div className="flex gap-1 mt-6 bg-secondary rounded-xl p-1">
           {['benefits', 'ingredients', 'reviews'].map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
-              className={cn('flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-all', activeTab === tab ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground')}
+              className={cn('flex-1 py-2 rounded-lg text-xs font-semibold transition-all', activeTab === tab ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground')}
             >
-              {tab}
+              {TAB_LABELS[tab]}
             </button>
           ))}
         </div>
@@ -217,14 +232,16 @@ export default function ProductDetail() {
                 ))}
                 {product.suggestedUse && (
                   <div className="p-3 bg-sage-light rounded-xl mt-2">
-                    <p className="text-xs font-semibold text-forest mb-1">Suggested Use</p>
-                    <p className="text-sm text-foreground">{product.suggestedUse}</p>
+                    <p className="text-xs font-semibold text-forest mb-1">{t.pdSuggestedUse}</p>
+                    <p className="text-sm text-foreground">{localizedField(product, 'suggestedUse', lang)}</p>
                   </div>
                 )}
                 {product.warnings && (
                   <div className="p-3 bg-orange-50 rounded-xl border border-orange-100">
-                    <p className="text-xs font-semibold text-orange-700 mb-1">⚠ Warnings</p>
-                    <p className="text-xs text-orange-700">{product.warnings}</p>
+                    <p className="text-xs font-semibold text-orange-700 mb-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> {t.pdWarnings}
+                    </p>
+                    <p className="text-xs text-orange-700">{localizedField(product, 'warnings', lang)}</p>
                   </div>
                 )}
               </div>
@@ -237,17 +254,17 @@ export default function ProductDetail() {
                   ))}
                 </div>
                 {product.servingSize && (
-                  <p className="text-xs text-muted-foreground">Serving Size: {product.servingSize} · {product.servingsPerContainer} servings</p>
+                  <p className="text-xs text-muted-foreground">{fmt(t.pdServingInfo, { v: product.servingSize, n: product.servingsPerContainer })}</p>
                 )}
               </div>
             )}
             {activeTab === 'reviews' && (
               <div className="space-y-3">
-                {reviews.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">No reviews yet. Be the first!</p>}
+                {reviews.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">{t.pdNoReviews}</p>}
                 {reviews.map(r => (
                   <div key={r.id} className="bg-card rounded-xl p-3 border border-border">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-sm text-foreground">{r.userName || 'Anonymous'}</span>
+                      <span className="font-semibold text-sm text-foreground">{r.userName || t.pdAnonymous}</span>
                       <div className="flex">
                         {[1,2,3,4,5].map(i => (
                           <Star key={i} className={cn('w-3 h-3', i <= r.rating ? 'fill-gold text-gold' : 'text-border')} />
@@ -256,7 +273,11 @@ export default function ProductDetail() {
                     </div>
                     {r.title && <p className="font-medium text-sm text-foreground">{r.title}</p>}
                     <p className="text-xs text-muted-foreground mt-0.5">{r.body}</p>
-                    {r.verified && <p className="text-[10px] text-green-600 mt-1">✓ Verified Purchase</p>}
+                    {r.verified && (
+                      <p className="text-[10px] text-green-600 mt-1 flex items-center gap-0.5">
+                        <CheckCircle className="w-2.5 h-2.5" /> {t.pdVerified}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -267,13 +288,13 @@ export default function ProductDetail() {
         {/* FDA Disclaimer */}
         <div className="mt-6 p-3 bg-muted rounded-xl border border-border flex gap-2">
           <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-          <p className="text-[10px] text-muted-foreground leading-relaxed">{product.fdaDisclaimer || FDA_DISCLAIMER}</p>
+          <p className="text-[10px] text-muted-foreground leading-relaxed">{localizedField(product, 'fdaDisclaimer', lang) || t.pdFdaDisclaimer}</p>
         </div>
 
         {/* Related */}
         {related.length > 0 && (
           <div className="mt-6">
-            <h3 className="font-bold text-foreground text-base mb-3">You May Also Like</h3>
+            <h3 className="font-bold text-foreground text-base mb-3">{t.pdAlsoLike}</h3>
             <div className="grid grid-cols-2 gap-3">
               {related.map(p => <ProductCard key={p.id} product={p} />)}
             </div>

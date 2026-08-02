@@ -4,8 +4,11 @@ import { RefreshCw, ShoppingCart, Loader2, CheckCircle2, AlertTriangle, Leaf, Pa
 import { useCart } from '@/hooks/useCart';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useT, useLanguage, localizedField, fmt } from '@/lib/i18n';
 
 export default function SmartRefill({ userId }) {
+  const t = useT();
+  const lang = useLanguage();
   const { addItem } = useCart();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,7 +19,6 @@ export default function SmartRefill({ userId }) {
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    // No logged-in user → nothing to refill; resolve to empty state, not skeletons.
     if (!userId) {
       setItems([]);
       setLoading(false);
@@ -40,7 +42,6 @@ export default function SmartRefill({ userId }) {
 
       const candidates = [];
 
-      // 1. Low supply subscriptions (< 7 days)
       for (const sub of activeSubs) {
         const daysLeft = sub.pillsRemaining && sub.dailyDoses
           ? Math.floor(sub.pillsRemaining / sub.dailyDoses) : null;
@@ -50,7 +51,7 @@ export default function SmartRefill({ userId }) {
             candidates.push({
               productId: sub.productId,
               product: products[0],
-              reason: daysLeft <= 3 ? 'Critical: < 3 days left' : `Low supply: ~${daysLeft}d remaining`,
+              reason: daysLeft <= 3 ? t.srCritical : fmt(t.srLowSupply, { n: daysLeft }),
               urgency: daysLeft <= 3 ? 'critical' : 'low',
               daysLeft,
             });
@@ -58,7 +59,6 @@ export default function SmartRefill({ userId }) {
         }
       }
 
-      // 2. Frequently reordered (not already in subs)
       const subProductIds = new Set(activeSubs.map(s => s.productId));
       const sortedFreq = Object.entries(freqMap)
         .filter(([id]) => !subProductIds.has(id))
@@ -71,7 +71,7 @@ export default function SmartRefill({ userId }) {
           candidates.push({
             productId,
             product: products[0],
-            reason: `Ordered ${info.count}× — your go-to`,
+            reason: fmt(t.srReorder, { n: info.count }),
             urgency: 'reorder',
             daysLeft: null,
           });
@@ -85,7 +85,7 @@ export default function SmartRefill({ userId }) {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [userId, t]);
 
   useEffect(() => {
     load();
@@ -104,8 +104,8 @@ export default function SmartRefill({ userId }) {
       <div className="flex items-center gap-2 mb-3">
         <RefreshCw className="w-4 h-4 text-forest" />
         <div>
-          <h2 className="font-bold text-base text-foreground">Smart Refill</h2>
-          <p className="text-[10px] text-muted-foreground">Low stock & frequent buys</p>
+          <h2 className="font-bold text-base text-foreground">{t.srTitle}</h2>
+          <p className="text-[10px] text-muted-foreground">{t.srSub}</p>
         </div>
       </div>
 
@@ -114,19 +114,19 @@ export default function SmartRefill({ userId }) {
       ) : error ? (
         <div className="bg-card border border-border rounded-2xl p-5 text-center">
           <AlertTriangle className="w-6 h-6 text-orange-500 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-foreground mb-1">Couldn't load refills</p>
-          <p className="text-xs text-muted-foreground mb-3">Something went wrong. Please try again.</p>
+          <p className="text-sm font-semibold text-foreground mb-1">{t.srErrorTitle}</p>
+          <p className="text-xs text-muted-foreground mb-3">{t.srErrorSub}</p>
           <button onClick={load} className="bg-forest text-white text-xs font-bold px-4 py-2 rounded-xl">
-            Retry
+            {t.retry}
           </button>
         </div>
       ) : items.length === 0 ? (
         <div className="bg-card border border-border rounded-2xl p-5 text-center">
           <PackageOpen className="w-7 h-7 text-forest/40 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-foreground mb-1">No refills yet</p>
-          <p className="text-xs text-muted-foreground mb-3">Items you buy often will appear here.</p>
+          <p className="text-sm font-semibold text-foreground mb-1">{t.srEmptyTitle}</p>
+          <p className="text-xs text-muted-foreground mb-3">{t.srEmptySub}</p>
           <Link to="/shop" className="inline-block bg-forest text-white text-xs font-bold px-4 py-2 rounded-xl">
-            Browse Products
+            {t.srBrowse}
           </Link>
         </div>
       ) : (
@@ -135,6 +135,7 @@ export default function SmartRefill({ userId }) {
             const isCritical = item.urgency === 'critical';
             const isAdding = adding[item.productId];
             const isAdded = added[item.productId];
+            const name = localizedField(item.product, 'name', lang);
 
             return (
               <motion.div
@@ -146,11 +147,11 @@ export default function SmartRefill({ userId }) {
               >
                 <div className="w-10 h-10 rounded-xl bg-sage-light overflow-hidden flex-shrink-0">
                   {item.product.imageURL
-                    ? <img src={item.product.imageURL} alt={item.product.name} className="w-full h-full object-cover" />
+                    ? <img src={item.product.imageURL} alt={name} className="w-full h-full object-cover" />
                     : <div className="w-full h-full flex items-center justify-center"><Leaf className="w-5 h-5 text-forest/40" /></div>}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-foreground truncate">{item.product.name}</p>
+                  <p className="text-xs font-semibold text-foreground truncate">{name}</p>
                   <div className="flex items-center gap-1 mt-0.5">
                     {isCritical && <AlertTriangle className="w-2.5 h-2.5 text-orange-500" />}
                     <p className={`text-[10px] font-medium ${isCritical ? 'text-orange-600' : 'text-muted-foreground'}`}>{item.reason}</p>
@@ -167,7 +168,7 @@ export default function SmartRefill({ userId }) {
                   {isAdding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> :
                    isAdded ? <CheckCircle2 className="w-3.5 h-3.5" /> :
                    <ShoppingCart className="w-3.5 h-3.5" />}
-                  {isAdded ? 'Added' : 'Add'}
+                  {isAdded ? t.added : t.srAdd}
                 </button>
               </motion.div>
             );

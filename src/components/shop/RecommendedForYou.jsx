@@ -4,6 +4,7 @@ import { Sparkles, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ProductCard from './ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
+import { useT } from '@/lib/i18n';
 
 // Maps user goals to product categories
 const GOAL_TO_CATEGORY = {
@@ -20,6 +21,7 @@ const GOAL_TO_CATEGORY = {
 };
 
 export default function RecommendedForYou({ goals = [] }) {
+  const t = useT();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,7 +34,6 @@ export default function RecommendedForYou({ goals = [] }) {
       firstTwo.map(cat => base44.entities.Product.filter({ category: cat }, '-rating', 3))
     ).then(results => {
       const merged = results.flat();
-      // Deduplicate by id
       const seen = new Set();
       const unique = merged.filter(p => { if (seen.has(p.id)) return false; seen.add(p.id); return true; });
       setProducts(unique.slice(0, 4));
@@ -50,12 +51,12 @@ export default function RecommendedForYou({ goals = [] }) {
             <Sparkles className="w-3.5 h-3.5 text-gold" />
           </div>
           <div>
-            <h2 className="font-bold text-foreground text-base">Recommended for You</h2>
-            <p className="text-[10px] text-muted-foreground">Based on your health goals</p>
+            <h2 className="font-bold text-foreground text-base">{t.recTitle}</h2>
+            <p className="text-[10px] text-muted-foreground">{t.recSub}</p>
           </div>
         </div>
         <Link to="/profile/quiz" className="text-xs text-forest font-semibold flex items-center gap-0.5">
-          Edit goals <ChevronRight className="w-3 h-3" />
+          {t.recEditGoals} <ChevronRight className="w-3 h-3" />
         </Link>
       </div>
 
