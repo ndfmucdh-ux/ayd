@@ -69,7 +69,7 @@ export default function AppLayout() {
   }, [location.pathname, navType, getScroll]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col max-w-lg mx-auto relative">
+    <div className="h-screen overflow-hidden bg-background flex flex-col max-w-lg mx-auto relative">
       {/* Dynamic green hero header */}
       <motion.header
         animate={{
@@ -146,7 +146,7 @@ export default function AppLayout() {
         </motion.header>
 
       {/* Page content */}
-      <main ref={mainRef} className="flex-1 overflow-y-auto pb-20">
+      <main ref={mainRef} className="flex-1 overflow-y-auto pb-20 ayd-scroll">
         <Outlet />
       </main>
 

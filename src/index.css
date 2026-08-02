@@ -121,9 +121,16 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Hide scrollbars while preserving scroll on every container */
-  * { scrollbar-width: none; -ms-overflow-style: none; }
-  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  /* Opt-in scrollbar hiding for horizontal chip strips / clean strips */
+  .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* Visible, branded scrollbar for the main scroll area on desktop */
+  .ayd-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--forest) / 0.35) transparent; }
+  .ayd-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+  .ayd-scroll::-webkit-scrollbar-track { background: transparent; }
+  .ayd-scroll::-webkit-scrollbar-thumb { background: hsl(var(--forest) / 0.3); border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
+  .ayd-scroll::-webkit-scrollbar-thumb:hover { background: hsl(var(--forest) / 0.5); background-clip: padding-box; }
 
   /* Disable long-press callout + selection on app chrome/controls/images */
   nav, header, button, a, [role="button"], img,
