@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import Stripe from 'npm:stripe@14.21.0';
+import { renderPurchaseEmail, formatOrderNumber, SITE_BASE } from '../../shared/emailTemplate.ts';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
@@ -124,6 +125,69 @@ async function handleCheckoutCompleted(base44, session) {
         await base44.asServiceRole.entities.CartItem.delete(item.id);
       }
       console.log(`Cart cleared and ${loyaltyPointsEarned} loyalty pts awarded to user ${userId}`);
+    }
+  }
+
+  // ── Rich purchase thank-you email (registered users only) ──
+  if (userId && customerEmail) {
+    try {
+      const users = await base44.asServiceRole.entities.User.filter({ id: userId });
+      const u = users[0];
+      const firstName = (u?.full_name || '').split(' ')[0] || 'amigo';
+
+      // Enrich Stripe line items with product image/category by matching name
+      const allProducts = await base44.asServiceRole.entities.Product.list('-isBestSeller', 100);
+      const byName = {};
+      for (const p of allProducts) byName[p.name.toLowerCase()] = p;
+      const enriched = items.map(it => {
+        const p = byName[(it.productName || '').toLowerCase()];
+        return {
+          name: it.productName,
+          qty: it.quantity,
+          price: it.price,
+          image: p?.imageURL || '',
+          category: p?.category,
+          productId: p?.id,
+        };
+      });
+
+      // Cross-sell: 2 best-sellers from categories NOT purchased
+      const purchasedCats = new Set(enriched.map(i => i.category).filter(Boolean));
+      const otherCatBest = allProducts.filter(p => p.isBestSeller && !purchasedCats.has(p.category));
+      const otherCatAny = allProducts.filter(p => !purchasedCats.has(p.category));
+      const pool = otherCatBest.length >= 2 ? otherCatBest : otherCatAny;
+      const suggestions = pool.slice(0, 2).map(p => ({
+        name: p.name,
+        category: p.category || 'Wellness',
+        price: p.salePrice || p.price,
+        image: p.imageURL || '',
+        url: `${SITE_BASE}/product/${p.id}`,
+      }));
+
+      const { html, text } = renderPurchaseEmail({
+        firstName,
+        orderNumber: formatOrderNumber(order.id),
+        items: enriched,
+        subtotal: order.subtotal,
+        shipping: order.shippingCost,
+        total: order.total,
+        orderUrl: `${SITE_BASE}/orders`,
+        suggestions,
+        subscribeUrl: `${SITE_BASE}/shop`,
+        shopUrl: `${SITE_BASE}/shop`,
+        learnUrl: `${SITE_BASE}/learn`,
+        accountUrl: `${SITE_BASE}/profile`,
+      });
+
+      await base44.asServiceRole.integrations.Core.SendEmail({
+        to: customerEmail,
+        from_name: 'AYD Health',
+        subject: 'Gracias por tu compra — AYD Health 🌿',
+        body: html,
+      });
+      console.log(`Purchase thank-you email sent to ${customerEmail}`);
+    } catch (emailErr) {
+      console.error('Purchase thank-you email failed:', emailErr.message);
     }
   }
 }

@@ -1,6 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { renderWelcomeEmail, SITE_BASE } from '../../shared/emailTemplate.ts';
 
-// Triggered by entity automation on UserProfile create
+// Triggered by entity automation on UserProfile create — sends a rich bilingual
+// (ES primary) welcome email with best-seller suggestions.
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -12,40 +14,35 @@ Deno.serve(async (req) => {
     const users = await base44.asServiceRole.entities.User.filter({ id: userId });
     if (!users[0]?.email) return Response.json({ skipped: true });
     const user = users[0];
+    const firstName = (user.full_name || '').split(' ')[0] || 'amigo';
+
+    // 2–3 best-sellers as starter suggestions
+    const bestSellers = await base44.asServiceRole.entities.Product.filter({ isBestSeller: true }, '-rating', 3);
+    const suggestions = bestSellers.slice(0, 3).map(p => ({
+      name: p.name,
+      category: p.category || 'Wellness',
+      price: p.salePrice || p.price,
+      image: p.imageURL || '',
+      url: `${SITE_BASE}/product/${p.id}`,
+    }));
+
+    const { html, text } = renderWelcomeEmail({
+      firstName,
+      suggestions,
+      shopUrl: `${SITE_BASE}/shop`,
+      subscribeUrl: `${SITE_BASE}/shop`,
+      learnUrl: `${SITE_BASE}/learn`,
+      accountUrl: `${SITE_BASE}/profile`,
+    });
 
     await base44.asServiceRole.integrations.Core.SendEmail({
       to: user.email,
       from_name: 'AYD Health',
-      subject: '🌿 Welcome to AYD Health — Your Wellness Journey Starts Now',
-      body: `Hi ${user.full_name || 'there'},
-
-Welcome to AYD Health! We're so excited to have you on board.
-
-Your health profile has been created — here's how to get the most out of your experience:
-
-🧬 Complete Your Health Quiz
-  → Get personalized supplement recommendations tailored to your goals
-
-🛒 Explore Our Shop
-  → Browse lab-tested natural supplements with verified reviews
-
-📅 Set Up a Subscription
-  → Save 15% and never run out of your favorite supplements
-
-🏆 Earn Loyalty Points
-  → Every purchase, check-in, and review earns you rewards
-
-🌟 Track Your Progress
-  → Monitor your supplement consistency and energy levels in the Health Tracker
-
-👉 Get started: https://ayd-nature-sync.base44.app
-
-If you ever have questions, just reply to this email. We're here to help you thrive!
-
-— The AYD Health Team`,
+      subject: 'Bienvenido a AYD Health',
+      body: html,
     });
 
-    console.log(`Welcome email sent to ${user.email}`);
+    console.log(`Rich welcome email sent to ${user.email} (suggestions: ${suggestions.length})`);
     return Response.json({ sent: true });
   } catch (error) {
     console.error('welcomeNewUser error:', error.message);
