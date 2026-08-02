@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '@/hooks/useCart';
-import { Trash2, Plus, Minus, Tag, ChevronRight, ShoppingBag, RefreshCw, ArrowLeft } from 'lucide-react';
+import { Trash2, Plus, Minus, Tag, ChevronRight, ShoppingBag, RefreshCw, ArrowLeft, Truck } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useT, fmt } from '@/lib/i18n';
 
 export default function Cart() {
-  const { items, subtotal, removeItem, updateQuantity, clearCart } = useCart();
+  const t = useT();
+  const { items, subtotal, removeItem, updateQuantity } = useCart();
   const navigate = useNavigate();
   const [promoCode, setPromoCode] = useState('');
   const [promoResult, setPromoResult] = useState(null);
@@ -19,7 +21,7 @@ export default function Cart() {
       const res = await base44.functions.invoke('applyPromoCode', { promoCode, subtotal });
       setPromoResult(res.data);
     } catch (e) {
-      setPromoResult({ valid: false, error: 'Failed to apply code' });
+      setPromoResult({ valid: false, error: t.assistantError });
     }
     setPromoLoading(false);
   };
@@ -32,9 +34,9 @@ export default function Cart() {
   if (items.length === 0) return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4 text-center">
       <ShoppingBag className="w-16 h-16 text-muted-foreground/30 mb-4" />
-      <h2 className="font-bold text-foreground text-xl mb-2">Your cart is empty</h2>
-      <p className="text-muted-foreground text-sm mb-6">Discover our premium supplements and start your wellness journey.</p>
-      <Link to="/shop" className="bg-forest text-white font-semibold px-6 py-3 rounded-2xl">Browse Shop</Link>
+      <h2 className="font-bold text-foreground text-xl mb-2">{t.emptyCart}</h2>
+      <p className="text-muted-foreground text-sm mb-6 max-w-xs">{t.emptyCartSub}</p>
+      <Link to="/shop" className="bg-forest text-white font-semibold px-6 py-3 rounded-2xl">{t.browseShop}</Link>
     </div>
   );
 
@@ -44,7 +46,7 @@ export default function Cart() {
         <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-secondary">
           <ArrowLeft className="w-4 h-4 text-foreground" />
         </button>
-        <h1 className="font-bold text-xl text-foreground">Cart ({items.length})</h1>
+        <h1 className="font-bold text-xl text-foreground">{t.cartTitle} ({items.length})</h1>
       </div>
 
       {/* Items */}
@@ -63,7 +65,7 @@ export default function Cart() {
                 {item.productImage ? (
                   <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xl">🌿</div>
+                  <div className="w-full h-full flex items-center justify-center"><RefreshCw className="w-5 h-5 text-forest/30" /></div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -73,7 +75,7 @@ export default function Cart() {
                     {item.isSubscription && (
                       <div className="flex items-center gap-1 mt-0.5">
                         <RefreshCw className="w-2.5 h-2.5 text-forest" />
-                        <span className="text-[10px] text-forest font-semibold">Subscription · 15% off</span>
+                        <span className="text-[10px] text-forest font-semibold">{t.subscriptionTag}</span>
                       </div>
                     )}
                   </div>
@@ -102,8 +104,9 @@ export default function Cart() {
       {/* Free shipping nudge */}
       {subtotal < 75 && !freeShipping && (
         <div className="mx-4 mt-3 p-3 bg-sage-light rounded-xl border border-border">
-          <p className="text-xs text-forest font-medium">
-            🚚 Add <span className="font-bold">${(75 - subtotal).toFixed(2)}</span> more for free shipping!
+          <p className="text-xs text-forest font-medium flex items-center gap-1.5">
+            <Truck className="w-3.5 h-3.5" />
+            <span dangerouslySetInnerHTML={{ __html: fmt(t.freeShippingMsg, { v: `<span class="font-bold">$${(75 - subtotal).toFixed(2)}</span>` }) }} />
           </p>
           <div className="w-full bg-border rounded-full h-1.5 mt-2">
             <div className="bg-forest h-1.5 rounded-full transition-all" style={{ width: `${Math.min(100, (subtotal/75)*100)}%` }} />
@@ -119,14 +122,14 @@ export default function Cart() {
             <input
               value={promoCode}
               onChange={e => setPromoCode(e.target.value.toUpperCase())}
-              placeholder="Promo code"
+              placeholder={t.promoCode}
               className="w-full pl-9 pr-3 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest/30 uppercase"
             />
           </div>
           <button onClick={applyPromo} disabled={promoLoading || !promoCode}
             className="px-4 py-2.5 bg-forest text-white text-sm font-semibold rounded-xl disabled:opacity-50"
           >
-            {promoLoading ? '…' : 'Apply'}
+            {promoLoading ? '…' : t.apply}
           </button>
         </div>
         {promoResult && (
@@ -138,13 +141,13 @@ export default function Cart() {
 
       {/* Order Summary */}
       <div className="mx-4 mt-4 bg-card rounded-2xl p-4 border border-border shadow-card">
-        <h3 className="font-bold text-foreground mb-3">Order Summary</h3>
+        <h3 className="font-bold text-foreground mb-3">{t.orderSummary}</h3>
         <div className="space-y-2 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="font-medium">${subtotal.toFixed(2)}</span></div>
-          {discount > 0 && <div className="flex justify-between"><span className="text-green-600">Promo discount</span><span className="text-green-600 font-medium">-${discount.toFixed(2)}</span></div>}
-          <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span className={freeShipping ? 'text-green-600 font-medium' : 'font-medium'}>{freeShipping ? 'Free' : `$${shippingCost.toFixed(2)}`}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">{t.subtotal}</span><span className="font-medium">${subtotal.toFixed(2)}</span></div>
+          {discount > 0 && <div className="flex justify-between"><span className="text-green-600">{t.promoDiscount}</span><span className="text-green-600 font-medium">-${discount.toFixed(2)}</span></div>}
+          <div className="flex justify-between"><span className="text-muted-foreground">{t.shipping}</span><span className={freeShipping ? 'text-green-600 font-medium' : 'font-medium'}>{freeShipping ? t.freeShip : `$${shippingCost.toFixed(2)}`}</span></div>
           <div className="border-t border-border pt-2 flex justify-between">
-            <span className="font-bold text-foreground">Total</span>
+            <span className="font-bold text-foreground">{t.total}</span>
             <span className="font-bold text-forest text-lg">${total.toFixed(2)}</span>
           </div>
         </div>
@@ -157,7 +160,7 @@ export default function Cart() {
           state={{ promoCode: promoResult?.valid ? promoCode : null, discount, freeShipping }}
           className="flex items-center justify-between w-full bg-forest text-white font-bold py-4 px-5 rounded-2xl shadow-forest"
         >
-          <span>Checkout</span>
+          <span>{t.checkout}</span>
           <div className="flex items-center gap-1">
             <span className="font-bold">${total.toFixed(2)}</span>
             <ChevronRight className="w-4 h-4" />

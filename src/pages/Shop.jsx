@@ -1,24 +1,24 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Search, SlidersHorizontal, Grid, List, X, Zap, Gift } from 'lucide-react';
+import { Search, SlidersHorizontal, Grid, List, X, Zap, Gift, Leaf } from 'lucide-react';
 import ProductCard from '@/components/shop/ProductCard';
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import RecommendedForYou from '@/components/shop/RecommendedForYou';
 import CustomBundles from '@/components/shop/CustomBundles';
 import SmartRefill from '@/components/shop/SmartRefill';
 import BundleCreator from '@/components/shop/BundleCreator';
+import AIAssistant from '@/components/assistant/AIAssistant';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useT, useLanguage, CATEGORIES, categoryLabel, fmt } from '@/lib/i18n';
 
-const CATEGORIES = ['All', 'Energy', 'Stress Relief', 'Sleep', 'Immunity', 'Heart Health', 'Prostate', 'Antioxidant', 'General Wellness'];
 const SORT_OPTIONS = [
-  { value: '-isBestSeller', label: 'Best Sellers' },
-  { value: '-created_date', label: 'Newest' },
-  { value: 'price', label: 'Price: Low–High' },
-  { value: '-price', label: 'Price: High–Low' },
-  { value: '-rating', label: 'Top Rated' },
+  { value: '-isBestSeller', labelKey: 'sortBestSellers' },
+  { value: '-created_date', labelKey: 'sortNewest' },
+  { value: 'price', labelKey: 'sortPriceLow' },
+  { value: '-price', labelKey: 'sortPriceHigh' },
+  { value: '-rating', labelKey: 'sortTopRated' },
 ];
 
-// Map health goals to product categories
 const GOAL_CAT_MAP = {
   'Energy': 'Energy',
   'Stress Relief': 'Stress Relief',
@@ -32,9 +32,17 @@ const GOAL_CAT_MAP = {
   'Weight Management': 'General Wellness',
 };
 
-const DIETARY_FILTERS = ['Vegan', 'Gluten-Free', 'Non-GMO', 'Dairy-Free', 'Soy-Free'];
+const DIETARY_FILTERS = [
+  { value: 'Vegan', labelKey: 'dietVegan' },
+  { value: 'Gluten-Free', labelKey: 'dietGlutenFree' },
+  { value: 'Non-GMO', labelKey: 'dietNonGmo' },
+  { value: 'Dairy-Free', labelKey: 'dietDairyFree' },
+  { value: 'Soy-Free', labelKey: 'dietSoyFree' },
+];
 
 export default function Shop() {
+  const t = useT();
+  const lang = useLanguage();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -48,7 +56,7 @@ export default function Shop() {
   const [userId, setUserId] = useState(null);
   const [activeGoalFilter, setActiveGoalFilter] = useState('');
   const [activeDietFilter, setActiveDietFilter] = useState('');
-  const [shopTab, setShopTab] = useState('browse'); // 'browse' | 'refill' | 'bundles'
+  const [shopTab, setShopTab] = useState('browse');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -82,33 +90,30 @@ export default function Shop() {
       p.benefits?.some(b => b.toLowerCase().includes(q)) ||
       p.ingredients?.some(i => i.toLowerCase().includes(q));
     const matchesPrice = p.price <= priceMax;
-
     const matchesGoal = !activeGoalFilter ||
       p.category === GOAL_CAT_MAP[activeGoalFilter] ||
       p.benefits?.some(b => b.toLowerCase().includes(activeGoalFilter.toLowerCase().split(' ')[0]));
-
     const matchesDiet = !activeDietFilter || (() => {
       const text = `${p.name} ${(p.ingredients || []).join(' ')} ${p.description || ''} ${(p.benefits || []).join(' ')}`.toLowerCase();
       return text.includes(activeDietFilter.toLowerCase());
     })();
-
     return matchesSearch && matchesPrice && matchesGoal && matchesDiet;
   });
 
-  // My goals as filter chips
   const goalChips = userGoals.slice(0, 5);
-  // Dietary restriction chips — user's saved ones + defaults
-  const dietChips = [...new Set([...userDietaryRestrictions, ...DIETARY_FILTERS])].slice(0, 5);
+  const dietChips = [...new Set([...userDietaryRestrictions, ...DIETARY_FILTERS.map(d => d.value)])].slice(0, 5);
+
+  const TABS = [
+    { id: 'browse', label: t.shopBrowse, icon: null },
+    { id: 'refill', label: t.shopSmartRefill, icon: Zap },
+    { id: 'bundles', label: t.shopBuildBundle, icon: Gift },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
       {/* Tab bar */}
       <div className="px-4 pt-3 flex gap-1.5">
-        {[
-          { id: 'browse', label: 'Browse', icon: null },
-          { id: 'refill', label: 'Smart Refill', icon: Zap },
-          { id: 'bundles', label: 'Build Bundle', icon: Gift },
-        ].map(tab => (
+        {TABS.map(tab => (
           <button key={tab.id} onClick={() => setShopTab(tab.id)}
             className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-xs font-bold transition-all ${shopTab === tab.id ? 'bg-forest text-white shadow-sm' : 'bg-card border border-border text-muted-foreground'}`}
           >
@@ -118,17 +123,9 @@ export default function Shop() {
         ))}
       </div>
 
-      {/* Smart Refill tab */}
-      {shopTab === 'refill' && (
-        <SmartRefill userId={userId} />
-      )}
+      {shopTab === 'refill' && <SmartRefill userId={userId} />}
+      {shopTab === 'bundles' && <BundleCreator />}
 
-      {/* Bundle Creator tab */}
-      {shopTab === 'bundles' && (
-        <BundleCreator />
-      )}
-
-      {/* Browse tab */}
       {shopTab === 'browse' && (
         <>
           {/* Search + Controls */}
@@ -139,7 +136,7 @@ export default function Shop() {
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search supplements..."
+                  placeholder={t.searchProducts}
                   className="w-full pl-9 pr-3 py-2.5 bg-card border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest/30 placeholder:text-muted-foreground/60"
                 />
                 {search && (
@@ -148,79 +145,61 @@ export default function Shop() {
                   </button>
                 )}
               </div>
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`p-2.5 rounded-xl border transition-colors ${showFilters ? 'bg-forest text-white border-forest' : 'bg-card border-border text-foreground'}`}
-              >
+              <button onClick={() => setShowFilters(!showFilters)}
+                className={`p-2.5 rounded-xl border transition-colors ${showFilters ? 'bg-forest text-white border-forest' : 'bg-card border-border text-foreground'}`}>
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
-              <button
-                onClick={() => setViewMode(v => v === 'grid' ? 'list' : 'grid')}
-                className="p-2.5 rounded-xl bg-card border border-border text-foreground"
-              >
+              <button onClick={() => setViewMode(v => v === 'grid' ? 'list' : 'grid')}
+                className="p-2.5 rounded-xl bg-card border border-border text-foreground">
                 {viewMode === 'grid' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
               </button>
             </div>
 
-            {/* Filters panel */}
             <AnimatePresence>
               {showFilters && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden mb-3"
-                >
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mb-3">
                   <div className="bg-card border border-border rounded-2xl p-3 space-y-3">
-                    {/* Sort */}
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Sort By</p>
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">{t.sortBy}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {SORT_OPTIONS.map(opt => (
                           <button key={opt.value} onClick={() => setSort(opt.value)}
-                            className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${sort === opt.value ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}
-                          >
-                            {opt.label}
+                            className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${sort === opt.value ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}>
+                            {t[opt.labelKey]}
                           </button>
                         ))}
                       </div>
                     </div>
-
-                    {/* Price */}
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Max Price: ${priceMax}</p>
-                      <input type="range" min={10} max={100} step={5} value={priceMax}
-                        onChange={e => setPriceMax(+e.target.value)}
-                        className="w-full accent-forest" />
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">{fmt(t.maxPrice, { v: priceMax })}</p>
+                      <input type="range" min={10} max={100} step={5} value={priceMax} onChange={e => setPriceMax(+e.target.value)} className="w-full accent-forest" />
                     </div>
-
-                    {/* Goal filter */}
                     {goalChips.length > 0 && (
                       <div>
-                        <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">My Health Goals</p>
+                        <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">{t.myHealthGoals}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {goalChips.map(goal => (
                             <button key={goal} onClick={() => setActiveGoalFilter(activeGoalFilter === goal ? '' : goal)}
-                              className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${activeGoalFilter === goal ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}
-                            >
+                              className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${activeGoalFilter === goal ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}>
                               {goal}
                             </button>
                           ))}
                         </div>
                       </div>
                     )}
-
-                    {/* Dietary filter */}
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Dietary</p>
+                      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">{t.dietary}</p>
                       <div className="flex flex-wrap gap-1.5">
-                        {dietChips.map(diet => (
-                          <button key={diet} onClick={() => setActiveDietFilter(activeDietFilter === diet ? '' : diet)}
-                            className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${activeDietFilter === diet ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}
-                          >
-                            {diet}
-                          </button>
-                        ))}
+                        {dietChips.map(diet => {
+                          const opt = DIETARY_FILTERS.find(d => d.value === diet);
+                          const label = opt ? t[opt.labelKey] : diet;
+                          return (
+                            <button key={diet} onClick={() => setActiveDietFilter(activeDietFilter === diet ? '' : diet)}
+                              className={`text-xs px-3 py-1 rounded-full font-medium transition-colors ${activeDietFilter === diet ? 'bg-forest text-white' : 'bg-secondary text-secondary-foreground'}`}>
+                              {label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -228,7 +207,6 @@ export default function Shop() {
               )}
             </AnimatePresence>
 
-            {/* Active filter badges */}
             {(activeGoalFilter || activeDietFilter) && (
               <div className="flex gap-1.5 mb-2 flex-wrap">
                 {activeGoalFilter && (
@@ -246,49 +224,44 @@ export default function Shop() {
               </div>
             )}
 
-            {/* Category tabs */}
+            {/* Category tabs (stable value + translated label) */}
             <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none pr-4 scroll-touch">
               {CATEGORIES.map(cat => (
-                <button key={cat} onClick={() => setActiveCategory(cat)}
+                <button key={cat.value} onClick={() => setActiveCategory(cat.value)}
                   className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                    activeCategory === cat ? 'bg-forest text-white shadow-forest/20 shadow-md' : 'bg-card text-muted-foreground border border-border hover:border-forest/40'
-                  }`}
-                >
-                  {cat}
+                    activeCategory === cat.value ? 'bg-forest text-white shadow-forest/20 shadow-md' : 'bg-card text-muted-foreground border border-border hover:border-forest/40'
+                  }`}>
+                  {categoryLabel(lang, cat.value)}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Recommended + Bundles */}
-          {activeCategory === 'All' && !search && userGoals.length > 0 && (
-            <RecommendedForYou goals={userGoals} />
-          )}
-          {activeCategory === 'All' && !search && (
-            <CustomBundles goals={userGoals} />
-          )}
+          {activeCategory === 'All' && !search && userGoals.length > 0 && <RecommendedForYou goals={userGoals} />}
+          {activeCategory === 'All' && !search && <CustomBundles goals={userGoals} />}
 
-          {/* Count */}
           <div className="px-4 py-2">
-            <p className="text-xs text-muted-foreground">{filtered.length} product{filtered.length !== 1 ? 's' : ''}</p>
+            <p className="text-xs text-muted-foreground">
+              {fmt(t.productsCount, { n: filtered.length, s: filtered.length !== 1 ? (lang === 'es' ? 's' : 's') : '' })}
+            </p>
           </div>
 
-          {/* Grid */}
           <div className={`px-4 pb-6 ${viewMode === 'grid' ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}`}>
             {loading
               ? Array(6).fill(0).map((_, i) => <SkeletonCard key={i} />)
-              : filtered.map(p => <ProductCard key={p.id} product={p} />)
-            }
+              : filtered.map(p => <ProductCard key={p.id} product={p} />)}
             {!loading && filtered.length === 0 && (
               <div className="col-span-2 py-16 text-center">
-                <p className="text-4xl mb-3">🌿</p>
-                <p className="font-semibold text-foreground">No products found</p>
-                <p className="text-muted-foreground text-sm mt-1">Try adjusting your filters</p>
+                <Leaf className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
+                <p className="font-semibold text-foreground">{t.noProducts}</p>
+                <p className="text-muted-foreground text-sm mt-1">{t.noProductsSub}</p>
               </div>
             )}
           </div>
         </>
       )}
+
+      <AIAssistant />
     </div>
   );
 }

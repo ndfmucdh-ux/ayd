@@ -14,6 +14,21 @@ Deno.serve(async (req) => {
 
     const origin = req.headers.get('origin') || 'https://app.base44.com';
 
+    // Register the merchant domain for Apple Pay (best-effort, idempotent).
+    // Auto-enables the Apple Pay button for iOS buyers; errors are logged, never block checkout.
+    const appleHost = origin.replace(/^https?:\/\//, '').split('/')[0];
+    if (appleHost) {
+      try {
+        const registered = await stripe.applePayDomains.list().catch(() => ({ data: [] }));
+        if (!registered.data.some(d => d.domain_name === appleHost)) {
+          await stripe.applePayDomains.create({ domain_name: appleHost });
+          console.log(`Apple Pay domain registered: ${appleHost}`);
+        }
+      } catch (err) {
+        console.warn('Apple Pay domain registration skipped:', err.message);
+      }
+    }
+
     // Build line items for Stripe
     const lineItems = items.map(item => ({
       price_data: {

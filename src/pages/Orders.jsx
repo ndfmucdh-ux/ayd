@@ -3,18 +3,20 @@ import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Package, Truck, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 import OrderStatusTracker from '@/components/orders/OrderStatusTracker';
+import { useT, fmt } from '@/lib/i18n';
 
 const STATUS_CONFIG = {
-  pending: { icon: Clock, color: 'text-orange-500 bg-orange-50', label: 'Pending' },
-  confirmed: { icon: CheckCircle, color: 'text-blue-500 bg-blue-50', label: 'Confirmed' },
-  processing: { icon: Package, color: 'text-purple-500 bg-purple-50', label: 'Processing' },
-  shipped: { icon: Truck, color: 'text-forest bg-sage-light', label: 'Shipped' },
-  out_for_delivery: { icon: Truck, color: 'text-gold bg-gold-light', label: 'Out for Delivery' },
-  delivered: { icon: CheckCircle, color: 'text-green-600 bg-green-50', label: 'Delivered' },
-  cancelled: { icon: XCircle, color: 'text-destructive bg-red-50', label: 'Cancelled' },
+  pending: { icon: Clock, color: 'text-orange-500 bg-orange-50', labelKey: 'statusPending' },
+  confirmed: { icon: CheckCircle, color: 'text-blue-500 bg-blue-50', labelKey: 'statusConfirmed' },
+  processing: { icon: Package, color: 'text-purple-500 bg-purple-50', labelKey: 'statusProcessing' },
+  shipped: { icon: Truck, color: 'text-forest bg-sage-light', labelKey: 'statusShipped' },
+  out_for_delivery: { icon: Truck, color: 'text-gold bg-gold-light', labelKey: 'statusOutForDelivery' },
+  delivered: { icon: CheckCircle, color: 'text-green-600 bg-green-50', labelKey: 'statusDelivered' },
+  cancelled: { icon: XCircle, color: 'text-destructive bg-red-50', labelKey: 'statusCancelled' },
 };
 
 export default function Orders() {
+  const t = useT();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,7 +34,6 @@ export default function Orders() {
     };
     load();
 
-    // Realtime listener
     const unsubscribe = base44.entities.Order.subscribe((event) => {
       if (event.type === 'create') setOrders(prev => [event.data, ...prev]);
       if (event.type === 'update') setOrders(prev => prev.map(o => o.id === event.id ? event.data : o));
@@ -47,7 +48,7 @@ export default function Orders() {
         <button onClick={() => navigate(-1)} className="p-2 rounded-xl hover:bg-secondary">
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <h1 className="font-bold text-xl text-foreground">Order History</h1>
+        <h1 className="font-bold text-xl text-foreground">{t.ordersTitle}</h1>
       </div>
 
       <div className="px-4">
@@ -56,9 +57,9 @@ export default function Orders() {
         ) : orders.length === 0 ? (
           <div className="py-16 text-center">
             <Package className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <p className="font-semibold text-foreground">No orders yet</p>
-            <p className="text-muted-foreground text-sm mt-1 mb-4">Start shopping to see your orders here</p>
-            <Link to="/shop" className="bg-forest text-white font-semibold px-5 py-2.5 rounded-xl text-sm">Browse Shop</Link>
+            <p className="font-semibold text-foreground">{t.noOrders}</p>
+            <p className="text-muted-foreground text-sm mt-1 mb-4">{t.noOrdersSub}</p>
+            <Link to="/shop" className="bg-forest text-white font-semibold px-5 py-2.5 rounded-xl text-sm">{t.browseShop}</Link>
           </div>
         ) : (
           orders.map(order => {
@@ -70,11 +71,11 @@ export default function Orders() {
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <p className="font-bold text-sm text-foreground">#{order.id.slice(-8).toUpperCase()}</p>
-                      <p className="text-xs text-muted-foreground">{order.items?.length} item{order.items?.length !== 1 ? 's' : ''}</p>
+                      <p className="text-xs text-muted-foreground">{fmt(t.itemsCount, { n: order.items?.length, s: order.items?.length !== 1 ? 's' : '' })}</p>
                     </div>
                     <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${cfg.color}`}>
                       <StatusIcon className="w-3 h-3" />
-                      <span className="text-xs font-semibold">{cfg.label}</span>
+                      <span className="text-xs font-semibold">{t[cfg.labelKey]}</span>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mb-2">
@@ -83,7 +84,7 @@ export default function Orders() {
                         {item.productImage ? (
                           <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-sm">🌿</div>
+                          <div className="w-full h-full flex items-center justify-center"><Package className="w-3 h-3 text-forest/30" /></div>
                         )}
                       </div>
                     ))}
@@ -93,9 +94,7 @@ export default function Orders() {
                     <p className="text-xs text-muted-foreground">{new Date(order.created_date).toLocaleDateString()}</p>
                     <p className="font-bold text-forest">${order.total?.toFixed(2)}</p>
                   </div>
-                  {order.status !== 'pending' && order.status !== 'cancelled' && (
-                    <OrderStatusTracker order={order} />
-                  )}
+                  {order.status !== 'pending' && order.status !== 'cancelled' && <OrderStatusTracker order={order} />}
                 </div>
               </Link>
             );

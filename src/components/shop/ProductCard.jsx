@@ -4,9 +4,12 @@ import { Star, Plus, Heart, RefreshCw, Leaf, Check } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useT, useLanguage, localizedField, categoryLabel } from '@/lib/i18n';
 
 export default function ProductCard({ product, wishlist = [], onWishlistToggle }) {
   const { addItem } = useCart();
+  const t = useT();
+  const lang = useLanguage();
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const isWishlisted = wishlist.includes(product.id);
@@ -27,6 +30,7 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
 
   const discountedPrice = product.salePrice || product.price;
   const hasDiscount = product.salePrice && product.salePrice < product.price;
+  const name = localizedField(product, 'name', lang);
 
   return (
     <motion.div
@@ -42,7 +46,7 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
             {product.imageURL ? (
               <img
                 src={product.imageURL}
-                alt={product.name}
+                alt={name}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             ) : (
@@ -52,17 +56,17 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
                 </div>
               </div>
             )}
-            {/* Badges — inset safely inside rounded corners */}
+            {/* Badges */}
             <div className="absolute top-3 left-3 flex flex-col gap-1">
               {product.isBestSeller && (
-                <span className="text-[10px] font-bold bg-gold text-white px-2 py-0.5 rounded-full">Best Seller</span>
+                <span className="text-[10px] font-bold bg-gold text-white px-2 py-0.5 rounded-full">{t.bestSeller}</span>
               )}
               {product.isNew && (
-                <span className="text-[10px] font-bold bg-forest text-white px-2 py-0.5 rounded-full">New</span>
+                <span className="text-[10px] font-bold bg-forest text-white px-2 py-0.5 rounded-full">{t.newBadge}</span>
               )}
               {product.labTested && (
                 <span className="text-[10px] font-semibold bg-white/90 text-forest px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                  <Check className="w-2.5 h-2.5" strokeWidth={3} /> Lab Tested
+                  <Check className="w-2.5 h-2.5" strokeWidth={3} /> {t.labTested}
                 </span>
               )}
             </div>
@@ -79,17 +83,16 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
             {product.isSubscriptionEligible && (
               <div className="absolute bottom-2 left-2 flex items-center gap-1 bg-forest/90 text-white text-[9px] font-semibold px-2 py-0.5 rounded-full">
                 <RefreshCw className="w-2.5 h-2.5" />
-                Subscribe & Save 15%
+                {t.subscribeSave}
               </div>
             )}
           </div>
 
           {/* Info */}
           <div className="p-3">
-            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-0.5">{product.category}</p>
-            <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2 mb-1.5">{product.name}</h3>
+            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide mb-0.5">{categoryLabel(lang, product.category)}</p>
+            <h3 className="font-semibold text-foreground text-sm leading-snug line-clamp-2 mb-1.5">{name}</h3>
 
-            {/* Rating */}
             {product.rating > 0 && (
               <div className="flex items-center gap-1 mb-2">
                 <div className="flex">
@@ -101,7 +104,6 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
               </div>
             )}
 
-            {/* Price + Add */}
             <div className="flex items-center justify-between">
               <div>
                 <span className="font-bold text-forest text-base">${discountedPrice.toFixed(2)}</span>
@@ -112,6 +114,7 @@ export default function ProductCard({ product, wishlist = [], onWishlistToggle }
               <button
                 onClick={handleAddToCart}
                 disabled={adding}
+                aria-label={t.addToCart}
                 className={cn(
                   'w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200 font-bold text-sm',
                   added ? 'bg-green-500 text-white scale-110' : 'bg-forest text-white hover:bg-forest-light active:scale-95'

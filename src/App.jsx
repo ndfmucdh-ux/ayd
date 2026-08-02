@@ -8,6 +8,7 @@ import { ScrollProvider } from '@/lib/ScrollContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import { useNativeGestures } from '@/hooks/useNativeGestures';
 import RouteTransitionProvider from '@/components/layout/RouteTransitionProvider';
+import LanguageProvider from '@/lib/LanguageProvider';
 
 // Layout
 import AppLayout from '@/components/layout/AppLayout';
@@ -83,7 +84,9 @@ function App() {
       <ScrollProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <LanguageProvider>
+            <AuthenticatedApp />
+          </LanguageProvider>
         </Router>
         <Toaster />
       </QueryClientProvider>

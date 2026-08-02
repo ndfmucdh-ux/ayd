@@ -77,7 +77,7 @@ export default function Profile() {
             <User className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h2 className="font-bold text-white text-lg">{user?.full_name || 'Guest'}</h2>
+            <h2 className="font-bold text-white text-lg">{user?.full_name || t.guest}</h2>
             <p className="text-white/60 text-xs">{user?.email}</p>
             <div className={`inline-flex items-center gap-1 mt-1 text-xs font-bold ${tierColors[tier]}`}>
               <Star className="w-3 h-3 fill-current" />
