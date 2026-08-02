@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Send, Loader2, X, Plus, Check } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+
 import { base44 } from '@/api/base44Client';
 import { useCart } from '@/hooks/useCart';
 import { useT, useLanguage, localizedField, categoryLabel } from '@/lib/i18n';
@@ -103,23 +103,34 @@ export default function AIAssistant() {
         <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-gold ring-2 ring-forest" />
       </button>
 
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="h-[62vh] max-w-lg mx-auto rounded-t-3xl p-0 flex flex-col">
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          onClick={() => setOpen(false)}
+        >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-full max-w-md max-h-[80vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl bg-background animate-scale-in"
+        >
           {/* Compact header with inline disclaimer */}
-          <SheetHeader className="px-4 pt-3 pb-2.5 border-b border-white/10 bg-forest text-left rounded-t-3xl">
+          <div className="px-4 pt-3 pb-2.5 bg-forest text-left">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0">
                   <Sparkles className="w-3.5 h-3.5 text-gold" />
                 </div>
-                <SheetTitle className="text-white text-sm font-bold truncate">{t.assistantTitle}</SheetTitle>
+                <span className="text-white text-sm font-bold truncate">{t.assistantTitle}</span>
               </div>
-              <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg bg-white/10 flex-shrink-0">
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center flex-shrink-0 transition-colors"
+              >
                 <X className="w-3.5 h-3.5 text-white" />
               </button>
             </div>
             <p className="text-[9px] leading-snug text-white/60 mt-1.5 pr-4 line-clamp-2">{t.assistantDisclaimer}</p>
-          </SheetHeader>
+          </div>
 
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2 bg-background scroll-touch">
@@ -177,8 +188,8 @@ export default function AIAssistant() {
           </div>
 
           {/* Input */}
-          <div className="px-3 pt-1.5 pb-safe border-t border-border bg-background">
-            <div className="flex gap-2 items-center pb-2">
+          <div className="px-3 pt-1.5 pb-3 border-t border-border bg-background">
+            <div className="flex gap-2 items-center">
               {messages.length > 1 && (
                 <button onClick={clearChat} className="text-[10px] text-muted-foreground hover:text-forest underline flex-shrink-0">{lang === 'en' ? 'Limpiar' : 'Limpiar'}</button>
               )}
@@ -200,8 +211,9 @@ export default function AIAssistant() {
               </button>
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+        </div>
+        </div>
+      )}
     </>
   );
 }
